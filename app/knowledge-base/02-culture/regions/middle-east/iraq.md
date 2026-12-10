@@ -103,8 +103,8 @@ timman anbar rice + stew, samoon on the side, hero SKU per brief.
 
 - **Scale anchor:** the brief sets the pack. Iraq packs in the app: the
   1.75 L plastic bottle (31.6 cm tall) and the 450 mL contour plastic
-  bottle (21 cm tall). The client's matrix also uses a 250 mL glass bottle,
-  which is being added. Older notes below that mention a 330 mL can are
+  bottle (21 cm tall), and the 250 mL contour glass bottle (19.7 cm tall,
+  5.6 cm across), the client's single-serve pack for meals. Older notes below that mention a 330 mL can are
   superseded. Tableware fallback:
   `tableware-composition-reference.md` §2.
 - **Confidence tags match prose (§6):** HIGH = 2+ independent corroboration;
@@ -642,7 +642,7 @@ building generator keeps lights on through power cuts.
 
 One TCCC hero beverage per scene, chosen per brief — never a default red
 can assumed. Stage it chilled, in the pack the brief names: the 1.75 L or
-450 mL plastic bottle, or the 250 mL glass bottle once it is in the app.
+450 mL plastic bottle, or the 250 mL glass bottle.
 Shared platters (quzi, mandi, masgouf, mashawi) always use the 1.75 L. No
 mixer framing, no alcohol adjacency.
 
@@ -768,7 +768,8 @@ above; "agrees" means this file already said it.
 ### SCALE REFERENCE — IRAQ
 
 - The brief's pack is the scale anchor: 1.75 L plastic bottle 31.6 cm
-  tall, 450 mL plastic bottle 21 cm tall.
+  tall, 450 mL plastic bottle 21 cm tall, 250 mL glass bottle 19.7 cm
+  tall and 5.6 cm across.
 - Samoon ~20–25cm long [MEDIUM-LOW — flag]. Rice platter 35–40cm oval; stew
   bowl 15–18cm; masgouf carp 40–60cm whole before portioning [LOW — flag
   for SME; use the vessel fallback per schema §4.5, not a guessed fish
@@ -974,7 +975,7 @@ SKU. No gambling cues. [LOW]
 ## DISH CATALOG
 
 **Scale note:** the brief's pack anchors every entry (1.75 L bottle 31.6 cm
-tall, 450 mL bottle 21 cm tall). Quzi, mandi, masgouf and mashawi are
+tall, 450 mL bottle 21 cm tall, 250 mL glass bottle 19.7 cm tall). Quzi, mandi, masgouf and mashawi are
 shared platters with the 1.75 L.
 
 #### Dish: Masgouf (national dish — Baghdad/Basra/Tigris)

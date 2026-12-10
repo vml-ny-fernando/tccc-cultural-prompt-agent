@@ -157,6 +157,15 @@ export const SKU_CATALOG: Array<SkuInfo & { shortName: string; markets?: string[
     displayName: "Coca-Cola Original Taste 450 mL plastic bottle", package: "pet-bottle", volumeMl: 450, heightM: 0.21, radiusM: 0.03275, markets: ["iraq"],
     appearance: "single-serve 450 mL contour bottle in clear PET, about three times as tall as it is wide. Top to bottom: a red ribbed screw cap with a smooth band at its top edge; a short clear neck with a thin support ring; a clear sloping shoulder; cola filling the bottle up to the shoulder with a thin line of foam at the top. A red wrap label sits high on the upper body, between two faint horizontal rings moulded into the plastic, and carries the white Coca-Cola script logo with ORIGINAL TASTE in white capitals beneath it and a narrow vertical white recycling note along its left edge. Below the label the body pinches in at a gentle contour waist and then widens again toward the base. The moulded lower body starts at a slanted edge that rises from one side to the other. On one side it has three staggered columns of round raised dimples running down the bottle; beside them sits a recessed panel shaped like the contour-bottle silhouette, its surface covered in a fine pebbled stipple, with a large embossed Coca-Cola script running diagonally upward across it, the same colour as the cola, read only by its highlights. The bottle ends in a five-lobed base with rounded feet",
   },
+  // Iraq only. The client brief's single-serve pack for meals (Fernando, 2026-12-10, TCCC_Coke_IRAQ_250mL_Glass.png).
+  // No GTIN or artwork code yet, so its photos are keyed by a made-up code: references/sku/COKE-IRAQ-250ML-GLASS/
+  // (front only) and public/sku/COKE-IRAQ-250ML-GLASS.jpg. Size from Fernando: 188-205 mm tall, about 56 mm across;
+  // set at 19.7 cm x 5.6 cm. Shared platters (quzi, mandi, masgouf, mashawi) still use the 1.75 L (iraq.md).
+  {
+    id: "coke-iraq-250ml-glass", gtin: "COKE-IRAQ-250ML-GLASS", shortName: "250 mL glass bottle (Iraq)",
+    displayName: "Coca-Cola Original Taste 250 mL contour glass bottle", package: "contour-glass-bottle", volumeMl: 250, heightM: 0.197, radiusM: 0.028, markets: ["iraq"],
+    appearance: "single-serve 250 mL clear glass bottle in the classic contour shape, about three and a half times as tall as it is wide (19.7 cm tall, 5.6 cm across at its widest), with a red crown cap; filled to the base of the neck with dark cola that glows red-amber where light passes through and a thin line of foam at the surface, clear empty glass in the neck above it. Tall vertical flutes are moulded into the glass above and below the label, and the body pinches in at a contour waist low down before widening to a rounded base. A red label band around the middle carries the white Coca-Cola script logo with the white ribbon swoosh beneath it. Served chilled, with fine condensation droplets on the glass",
+  },
   // UAE, from Grip's OpenUSD digital twins (USD.zip, 2026-10-26). Sizes are measured from the twin geometry and the
   // reference photos are renders of the twins (tablescape/sku-renders/). GTIN-14 padded from Grip's GTIN-13 / GTIN-8.
   {

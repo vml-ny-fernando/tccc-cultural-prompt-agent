@@ -1782,8 +1782,8 @@ anchor above. The Iraq pack is still unconfirmed (GAP LOG).
   olives, green and red peppers, tomato, onion) and a pepperoni pizza.
   **Pepperoni in Iraq is beef or chicken, never pork.** [MEDIUM for
   toppings; HIGH for the halal rule]
-- Serving vessel: a round wooden board or a round aluminium tray, cut in
-  6–8 slices.
+- Serving vessel: a round wooden board or a round aluminium tray, always
+  cut into 8 equal slices by four straight cuts through the centre.
 - Visual/plating characteristics: a golden puffed rim, melted cheese,
   toppings scattered right to the rim; the pepperoni version is a dense
   red slice layer with slightly cupped edges. [HIGH — briefing frames]
@@ -1798,6 +1798,11 @@ anchor above. The Iraq pack is still unconfirmed (GAP LOG).
     ~25–30 pepperoni slices 4cm.
   - Arrangement: even scatter, slice cuts visible.
   - State cues: melted cheese pull, oil sheen.
+  - Portion state: 8 slices in all, never 6. Each slice off the board
+    leaves its own matching gap, and the gaps sit side by side. Slices in
+    hands and on plates count toward the 8 (two slices in hands = one
+    missing quarter). In prompts, describe the gap as a shape (a missing
+    eighth, a missing quarter), not as a sum; image models miscount.
   - Absent on purpose: pork, ham, bacon, basil-leaf Neapolitan styling.
 
 #### Dish: Creamy chicken fettuccine pasta (پاستا / باستا)

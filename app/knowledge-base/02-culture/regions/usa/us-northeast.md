@@ -278,7 +278,7 @@ All other options: see the us.md national profiles.
 - Sources: [Wikipedia: Trenton tomato pie](https://en.wikipedia.org/wiki/Trenton_tomato_pie); [NJ Monthly — Trenton Tomato Pies Are Still A Staple of the New Jersey Pizza Scene](https://njmonthly.com/articles/eat-drink/the-original/); [Central Jersey — Sauce on Top](https://centraljersey.com/entertainment/trenton-tomato-pie/)
 - Composition & proportions (§4.7) — whole round pie at a sit-down table:
   - What dominates: the red sauce ribbons on top, ~50–60% of the visible surface; the white cheese showing between the ribbons ~30–40%; the thin crust rim ~10%. The sauce reads as bands laid over the cheese, not a smooth red sheet under it. [EDITORIAL]
-  - Components: pie ~35–40 cm across, a thin low rim ~1.5 cm [EDITORIAL]; sauce ribbons ~2–4 cm wide, crushed-tomato texture visible; cheese as a flat pale layer beneath; cut into ~8 wedges. [EDITORIAL]
+  - Components: pie ~35–40 cm across, a thin low rim ~1.5 cm [EDITORIAL]; sauce ribbons ~2–4 cm wide, crushed-tomato texture visible; cheese as a flat pale layer beneath; cut into 8 wedges. [EDITORIAL]
   - Arrangement: sauce ribbons laid in loose parallel stripes or a spiral across the whole pie, cheese peeking through the gaps.
   - Vessel fill/depth: fills its round metal tray edge to edge; flat, low profile.
   - Served portion vs. whole dish: the pie at table centre; one portion is 2–3 wedges on a plain plate.

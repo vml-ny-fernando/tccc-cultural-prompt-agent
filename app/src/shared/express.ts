@@ -36,9 +36,11 @@ export interface ExpressMeal {
   cutlery: Cutlery[];
 }
 
-/** The table every Express scene uses, from the proxy: 137 x 85 cm, three diners. */
-// Fernando, 2026-12-15: 97 cm read too deep from front to back; 85 cm, like a real four-top.
-export const EXPRESS_TABLE = { width: 1.37, depth: 0.85, promptText: "a plain rectangular table, about 137 by 85 cm" };
+/** The table every Express scene uses, from the proxy: 140 x 90 cm, three diners. */
+// From the table sizes in tableware-composition-reference.md §2b (Fernando, 2026-12-15): three diners,
+// one on a long side and one at each end, sit at a four-diner table (Europe/UK 120-140 x 80-90 cm), and a
+// table with a shared dish in the middle is at least 90 cm wide. 140 x 90 cm meets both.
+export const EXPRESS_TABLE = { width: 1.4, depth: 0.9, promptText: "a plain rectangular table, about 140 by 90 cm" };
 export const EXPRESS_DINERS = 3;
 
 const STEEL = "plain polished steel";
@@ -316,7 +318,7 @@ export function expressMealForBrief(country: string, heroDish: string): ExpressM
 
 /**
  * The places Express offers (Fernando, 2026-12-15: home, restaurant or on the go, limited). Each has
- * a table the 137 x 85 cm layout reads as; kitchen islands, cafés and street counters don't.
+ * a table the 140 x 90 cm layout reads as; kitchen islands, cafés and street counters don't.
  */
 export const EXPRESS_PLACES: Record<Venue, Array<{ id: string; label: string }>> = {
   home: [

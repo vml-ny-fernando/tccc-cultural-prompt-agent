@@ -869,7 +869,7 @@ const EXPRESS_BACKGROUND =
 const EXPRESS_PEOPLE_RULE =
   "No people anywhere in the image: nobody at the table, no hands, fingers or arms, and no one in the background, not even as a blur. No chairs, benches or other tables anywhere in the picture; the background is soft, empty and far away (about 6 m back).";
 
-/** Express (Fernando, 2026-12-15): three diners around a 137 x 85 cm table, one fixed camera. */
+/** Express (Fernando, 2026-12-15): three diners around a 140 x 90 cm table, one fixed camera. */
 export function expressLayout(bp: Blueprint): boolean {
   return bp.layout_meta.archetype === "Express";
 }

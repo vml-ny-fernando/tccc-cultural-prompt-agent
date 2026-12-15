@@ -1848,7 +1848,9 @@ the image model resizes or repeats. The app reads the same meals from
   one 250 mL glass Coca-Cola bottle at each place, the bottle at the
   plate's upper right, one shared vessel in front, nothing else on the
   table. No sauces, dips or pickles. Nobody in the picture."
-- Table and seating: a plain rectangular table about 137 by 85 cm. One
+- Table and seating: a plain rectangular table about 140 by 90 cm, the
+  four-diner size in tableware-composition-reference.md §2b and the
+  narrowest that holds a shared dish in the middle (90 cm). One
   diner on the far long side, one at each end (the right-end diner sits
   perpendicular to the others and is the hero, nearest the camera). Nobody
   at a corner, no empty chairs.

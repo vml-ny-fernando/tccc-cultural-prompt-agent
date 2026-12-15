@@ -56,7 +56,7 @@ export const ARCHETYPE_INFO: Record<Archetype, { name: string; idea: string }> =
   "seated-across": { name: "Over the Shoulder", idea: "two people face each other across the table, seen over the near person's shoulder" },
   "seated-solo": { name: "One at the Table", idea: "one person at the table, mid-meal: across from the camera, or only their hands" },
   "family-spread": { name: "Family Style", idea: "the whole dish in the middle of the table for about four to share, loose plates and a drink for each person around it" },
-  "express-3": { name: "Express", idea: "three diners around a 137 by 85 cm table, one at the far long side and one at each end, the shared vessel in front, seen from just off the near-right corner" },
+  "express-3": { name: "Express", idea: "three diners around a 140 by 90 cm table, one at the far long side and one at each end, the shared vessel in front, seen from just off the near-right corner" },
 };
 
 export interface LayoutOption {

@@ -1,0 +1,282 @@
+// Express (Fernando, 2026-12-15): a fast-track composition for the Iraq Shopper meals. Each meal is
+// fixed to five things only: three diners, the scenery, the entree, one shared vessel and at most one
+// addition. No sauces, dips, pickles, napkins or accents, because every extra prop is one more thing
+// the image model resizes or repeats. The layout and camera come from the three-diner proxy that
+// worked in the Weave tests (solver.ts solveExpress). Admins only: the server refuses an Express
+// scene from anyone else (api.ts).
+//
+// The same meals are written up for people in knowledge-base/02-culture/regions/middle-east/iraq.md
+// under "EXPRESS SET"; keep the two in step.
+
+import type { Accompaniment, Cutlery, MassClass, PlatingChoice, PrepChoice, SidesChoice, Venue } from "./types";
+
+export interface ExpressMeal {
+  id: string;
+  /** Shown in the Express meal picker. */
+  label: string;
+  /** Lowercase words that pick this meal from the brief's hero dish. */
+  match: string[];
+  country: string;
+  venue: Venue;
+  /** A venue type id from venues.ts. */
+  venueType: string;
+  /** The scenery, from the knowledge base's venue profile; goes to the story as the environment. */
+  scenery: string;
+  /** The entree as a whole, for the prompt. */
+  entree: string;
+  massClass: MassClass;
+  /** What sits on each diner's own entree plate. */
+  plate: string;
+  /** The one shared vessel in front of the three plates. */
+  shared: { name: string; promptText: string; diameterM: number; style: string };
+  /** At most one more thing on the table. */
+  addition: { name: string; promptText: string; role: "bread" | "side"; style: string } | null;
+  cutlery: Cutlery[];
+}
+
+/** The table every Express scene uses, from the proxy: 137 x 97 cm, three diners. */
+export const EXPRESS_TABLE = { width: 1.37, depth: 0.97, promptText: "a plain rectangular table, about 137 by 97 cm" };
+export const EXPRESS_DINERS = 3;
+
+const STEEL = "plain polished steel";
+const BASKET = "woven palm-leaf basket lined with plain paper";
+
+export const EXPRESS_MEALS: ExpressMeal[] = [
+  {
+    id: "pepperoni-pizza",
+    label: "Pepperoni pizza",
+    match: ["pepperoni"],
+    country: "iraq",
+    venue: "restaurant",
+    venueType: "casual-dining",
+    scenery: "a casual Baghdad pizzeria-café at night: warm lights, simple tables and chairs, the room softly out of focus",
+    entree: "a round 30 cm beef-pepperoni pizza with a golden puffed rim, cut into eight equal slices",
+    massClass: "flat",
+    plate: "one slice of the beef-pepperoni pizza",
+    shared: { name: "the pizza on a round wooden board", promptText: "the round 30 cm beef-pepperoni pizza on a round wooden board, cut into eight slices; three slices are on the diners' plates, so five remain on the board with a matching three-slice gap", diameterM: 0.34, style: "pale wooden pizza board" },
+    addition: null,
+    cutlery: [],
+  },
+  {
+    id: "vegetarian-pizza",
+    label: "Vegetarian pizza",
+    match: ["vegetarian pizza", "veggie pizza", "veg pizza", "vegetable pizza"],
+    country: "iraq",
+    venue: "restaurant",
+    venueType: "casual-dining",
+    scenery: "a casual Baghdad pizzeria-café at night: warm lights, simple tables and chairs, the room softly out of focus",
+    entree: "a round 30 cm vegetarian pizza with a golden puffed rim, melted cheese, black olive rings, mushrooms and green and red pepper strips, cut into eight equal slices",
+    massClass: "flat",
+    plate: "one slice of the vegetarian pizza",
+    shared: { name: "the pizza on a round wooden board", promptText: "the round 30 cm vegetarian pizza on a round wooden board, cut into eight slices; three slices are on the diners' plates, so five remain on the board with a matching three-slice gap", diameterM: 0.34, style: "pale wooden pizza board" },
+    addition: null,
+    cutlery: [],
+  },
+  {
+    id: "pasta",
+    label: "Pasta",
+    match: ["pasta", "fettuccine", "fettucine"],
+    country: "iraq",
+    venue: "restaurant",
+    venueType: "casual-dining",
+    scenery: "a casual Baghdad café-restaurant at night: warm lights, simple tables and chairs, the room softly out of focus",
+    entree: "creamy chicken fettuccine in a glossy cream and parmesan sauce, flecked with parsley",
+    massClass: "heaped",
+    plate: "a twisted nest of creamy chicken fettuccine",
+    shared: { name: "a wide serving bowl of creamy chicken fettuccine", promptText: "a wide serving bowl of creamy chicken fettuccine with a serving fork in it", diameterM: 0.3, style: "white bowl with a dark rim" },
+    addition: null,
+    cutlery: ["fork", "spoon"],
+  },
+  {
+    id: "fried-chicken",
+    label: "Fried chicken",
+    match: ["fried chicken", "broast", "broasted"],
+    country: "iraq",
+    venue: "restaurant",
+    venueType: "fast-casual",
+    scenery: "a Baghdad burger, broast and fried-chicken shop at night: bright counter light far behind, simple tables, the room softly out of focus",
+    entree: "pressure-fried broast chicken with a thin, tight, even golden crust",
+    massClass: "heaped",
+    plate: "two pieces of golden broast chicken",
+    shared: { name: "a round steel tray of broast chicken and fries", promptText: "a round steel tray lined with plain paper, heaped with golden broast chicken pieces on a bed of fries", diameterM: 0.4, style: STEEL },
+    addition: { name: "a basket of samoon bread", promptText: "a basket of diamond-shaped Iraqi samoon loaves", role: "bread", style: BASKET },
+    cutlery: [],
+  },
+  {
+    id: "burger",
+    label: "Burger",
+    match: ["burger"],
+    country: "iraq",
+    venue: "restaurant",
+    venueType: "fast-casual",
+    scenery: "a Baghdad burger, broast and fried-chicken shop at night: bright counter light far behind, simple tables, the room softly out of focus",
+    entree: "a double beef burger in a glossy golden bun with seared patties, tomato and lettuce",
+    massClass: "stacked",
+    plate: "one double beef burger, about half the bottle's height",
+    shared: { name: "a basket of fries to share", promptText: "a round basket lined with plain paper, heaped with golden fries", diameterM: 0.26, style: BASKET },
+    addition: null,
+    cutlery: [],
+  },
+  {
+    id: "falafel",
+    label: "Falafel",
+    match: ["falafel"],
+    country: "iraq",
+    venue: "restaurant",
+    venueType: "fast-casual",
+    scenery: "a Baghdad falafel and kass sandwich counter at night: a lit counter far behind, simple tables, the room softly out of focus",
+    entree: "Iraqi falafel in samoon: a samoon loaf opened like a boat around dark craggy falafel, fried aubergine, tomato and cucumber",
+    massClass: "wrapped",
+    plate: "one falafel samoon sandwich, the bread about the length of the bottle",
+    shared: { name: "a round steel tray of extra falafel and fried aubergine", promptText: "a round steel tray of dark craggy falafel and folded slices of fried aubergine to share", diameterM: 0.34, style: STEEL },
+    addition: null,
+    cutlery: [],
+  },
+  {
+    id: "mashawi",
+    label: "Mashawi",
+    match: ["mashawi", "mixed grill"],
+    country: "iraq",
+    venue: "restaurant",
+    venueType: "casual-dining",
+    scenery: "a Baghdad kebab and tikka grill restaurant at night: warm light, the grill far back and soft, simple tables, the room softly out of focus",
+    entree: "a mashawi mixed grill: charred lamb kebab logs, lamb tikka and chicken tikka over thin flatbread with blistered tomatoes and grilled peppers",
+    massClass: "heaped",
+    plate: "a piece of flatbread with a lamb kebab log and a few tikka pieces",
+    shared: { name: "a round steel mashawi tray", promptText: "a round steel tray, about twice the bottle's height across, lined with thin flatbread and heaped with charred lamb kebab logs, lamb and chicken tikka, blistered tomatoes and grilled green peppers", diameterM: 0.41, style: STEEL },
+    addition: { name: "a basket of tannour flatbread", promptText: "a basket of folded round tannour flatbread", role: "bread", style: BASKET },
+    cutlery: [],
+  },
+  {
+    id: "quzi",
+    label: "Quzi",
+    match: ["quzi", "qozi", "ouzi"],
+    country: "iraq",
+    venue: "home",
+    venueType: "dining-room",
+    scenery: "a Baghdad apartment family dining room at night: warm lamp light, a sideboard and curtained window softly out of focus",
+    entree: "quzi: slow-roast lamb with a crisp brown crust on a mound of fluffy yellow rice scattered with raisins and nuts",
+    massClass: "heaped",
+    plate: "a serving of yellow rice with raisins and nuts and a piece of roast lamb on top",
+    shared: { name: "a round steel quzi platter", promptText: "a large round steel platter, about twice the bottle's height across, with the roast lamb on a mound of yellow rice scattered with raisins and nuts", diameterM: 0.42, style: STEEL },
+    addition: { name: "a basket of flatbread", promptText: "a basket of folded round flatbread", role: "bread", style: BASKET },
+    cutlery: ["spoon", "fork"],
+  },
+  {
+    id: "mandi",
+    label: "Mandi",
+    match: ["mandi"],
+    country: "iraq",
+    venue: "restaurant",
+    venueType: "casual-dining",
+    scenery: "a Baghdad mandi house at night: warm light, simple tables, the room softly out of focus and far behind",
+    entree: "mandi: long-grain orange-gold rice with smoky red-brown roast chicken, lemon halves and green chilies",
+    massClass: "heaped",
+    plate: "a serving of orange-gold mandi rice with a piece of roast chicken on top",
+    shared: { name: "a round steel mandi tray", promptText: "a round steel tray of orange-gold mandi rice heaped to the rim with smoky roast chicken on top, lemon halves and green chilies around it", diameterM: 0.41, style: STEEL },
+    addition: { name: "a basket of flatbread", promptText: "a basket of folded round flatbread", role: "bread", style: BASKET },
+    cutlery: ["spoon"],
+  },
+  {
+    id: "masgouf",
+    label: "Masgouf",
+    match: ["masgouf", "masguf", "carp"],
+    country: "iraq",
+    venue: "restaurant",
+    venueType: "casual-dining",
+    scenery: "a masgouf restaurant on the Tigris in Baghdad at night: warm light, simple tables, the river-side room softly out of focus",
+    entree: "masgouf: a river carp split along its back and opened flat like a book, skin side down, amber turmeric glaze, over a round flatbread with lemon, onion and tomato",
+    massClass: "flat",
+    plate: "a piece of flatbread with flakes of grilled carp",
+    shared: { name: "a large steel masgouf tray", promptText: "a large round steel tray with the butterflied carp opened flat like a book, skin side down, both halves seen from above, over a round flatbread with lemon wedges, onion rings and tomato wedges", diameterM: 0.45, style: STEEL },
+    addition: { name: "a basket of tannour flatbread", promptText: "a basket of folded round tannour flatbread", role: "bread", style: BASKET },
+    cutlery: [],
+  },
+  {
+    id: "meat-kass",
+    label: "Meat kass",
+    match: ["kass", "kas ", "shawarma"],
+    country: "iraq",
+    venue: "restaurant",
+    venueType: "fast-casual",
+    scenery: "a Baghdad falafel and kass sandwich counter at night: a lit counter far behind, simple tables, the room softly out of focus",
+    entree: "laham kass: a diamond-shaped samoon loaf packed with crisp-edged ribbons of beef shawarma, tomato, onion and parsley",
+    massClass: "wrapped",
+    plate: "one meat kass samoon sandwich, the bread about the length of the bottle",
+    shared: { name: "a basket of fries to share", promptText: "a round basket lined with plain paper, heaped with golden fries", diameterM: 0.26, style: BASKET },
+    addition: null,
+    cutlery: [],
+  },
+  {
+    id: "kebab",
+    label: "Kebab",
+    match: ["kebab", "kebap", "kabab"],
+    country: "iraq",
+    venue: "restaurant",
+    venueType: "casual-dining",
+    scenery: "a Baghdad kebab and tikka grill restaurant at night: warm light, the grill far back and soft, simple tables, the room softly out of focus",
+    entree: "Iraqi kebab: long hand-pressed lamb kebabs, dark brown with charred ridges, over round tannour flatbread with blistered tomatoes and grilled green chilies",
+    massClass: "flat",
+    plate: "one lamb kebab on a piece of flatbread with a grilled tomato",
+    shared: { name: "a round steel kebab tray", promptText: "a round steel tray of long lamb kebabs laid side by side over tannour flatbread, with blistered grilled tomatoes and green chilies", diameterM: 0.41, style: STEEL },
+    addition: { name: "a basket of tannour flatbread", promptText: "a basket of folded round tannour flatbread", role: "bread", style: BASKET },
+    cutlery: ["fork"],
+  },
+  {
+    id: "rizo",
+    label: "Rizo",
+    match: ["rizo"],
+    country: "iraq",
+    venue: "restaurant",
+    venueType: "fast-casual",
+    scenery: "a Baghdad burger, broast and fried-chicken shop at night: bright counter light far behind, simple tables, the room softly out of focus",
+    entree: "rizo: yellow saffron rice topped with golden crispy chicken pieces and zigzags of orange sweet-chili sauce and white garlic mayo",
+    massClass: "heaped",
+    plate: "a serving of rizo: yellow rice topped with crispy chicken and sauce zigzags",
+    shared: { name: "a basket of crispy chicken pieces to share", promptText: "a round basket lined with plain paper, heaped with golden crispy chicken pieces", diameterM: 0.26, style: BASKET },
+    addition: null,
+    cutlery: ["spoon"],
+  },
+  {
+    id: "zinger",
+    label: "Zinger sandwich",
+    match: ["zinger"],
+    country: "iraq",
+    venue: "restaurant",
+    venueType: "fast-casual",
+    scenery: "a Baghdad burger, broast and fried-chicken shop at night: bright counter light far behind, simple tables, the room softly out of focus",
+    entree: "a spicy crispy chicken sandwich: a soft sesame bun around a craggy golden-orange fried fillet, mayo and shredded lettuce",
+    massClass: "stacked",
+    plate: "one zinger sandwich, about half the bottle's height",
+    shared: { name: "a basket of fries to share", promptText: "a round basket lined with plain paper, heaped with golden fries", diameterM: 0.26, style: BASKET },
+    addition: null,
+    cutlery: [],
+  },
+];
+
+export function expressMeal(id: string | undefined): ExpressMeal | undefined {
+  return id ? EXPRESS_MEALS.find((m) => m.id === id) : undefined;
+}
+
+/** The Express meal the brief's hero dish names, if any. Vegetarian pizza is tried before pepperoni. */
+export function expressMealFor(country: string, heroDish: string): ExpressMeal | undefined {
+  const dish = ` ${heroDish.toLowerCase()} `;
+  const mine = EXPRESS_MEALS.filter((m) => m.country === country);
+  return mine.find((m) => m.match.some((w) => dish.includes(w))) ?? (dish.includes("pizza") ? mine.find((m) => m.id === "pepperoni-pizza") : undefined);
+}
+
+export function expressMealsFor(country: string): ExpressMeal[] {
+  return EXPRESS_MEALS.filter((m) => m.country === country);
+}
+
+/** The preparation, plating and sides an Express meal stands for, so the agent steps are skipped. */
+export function expressFood(meal: ExpressMeal): { prep: PrepChoice; plating: PlatingChoice; sides: SidesChoice } {
+  const addition: Accompaniment[] = meal.addition
+    ? [{ name: meal.addition.name, role: meal.addition.role, vessel: "basket", vesselStyle: meal.addition.style, service: "shared", pairsWith: "SHARED_HERO", promptText: meal.addition.promptText }]
+    : [];
+  return {
+    prep: { label: meal.label, detail: meal.entree, promptText: meal.entree, massClass: meal.massClass },
+    plating: { label: "Express: shared vessel and three plates", detail: meal.shared.name, vessel: "platter", vesselStyle: meal.shared.style, service: "shared", promptText: meal.shared.promptText },
+    sides: { label: meal.addition ? meal.addition.name : "No addition", detail: "Express: no sauces, dips or extras", accompaniments: addition, cutlery: meal.cutlery },
+  };
+}

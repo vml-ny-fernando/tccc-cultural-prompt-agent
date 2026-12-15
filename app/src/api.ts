@@ -124,6 +124,7 @@ const SelectionsInput = z.object({
       pose: z.string().max(40).optional(),
       seating: z.enum(["corner", "across"]).optional(),
       solo: z.enum(["facing", "hands"]).optional(),
+      express: z.string().max(40).optional(),
     })
     .optional(),
   glass: z.boolean().optional(),
@@ -131,6 +132,14 @@ const SelectionsInput = z.object({
   accent: AccentChoice.nullable().optional(),
   napkin: z.boolean().optional(),
 });
+
+/**
+ * Express (Fernando, 2026-12-15) is admins only. Hiding the switch is not the lock: every call that
+ * composes, checks or writes for an Express scene is refused for anyone else.
+ */
+function expressGuard(user: { role: AppUser['role'] }, ...scenes: Array<{ express?: string } | undefined>): void {
+  if (user.role !== 'admin' && scenes.some((s) => !!s?.express)) throw new TRPCError({ code: 'FORBIDDEN', message: 'Express is not available on this account.' });
+}
 
 const BriefInput = IntakeInput.extend({ countryLabel: z.string().optional() });
 
@@ -376,7 +385,8 @@ export const AppRouter = router({
   /** Rule effects that follow the answers: venue limits, glass lock, lighting, accent. */
   rules: signedInProcedure
     .input(z.object({ brief: BriefInput, selections: SelectionsInput }))
-    .query(({ input }): RuleEffects => {
+    .query(({ ctx, input }): RuleEffects => {
+      expressGuard(ctx.user, input.selections.scene);
       const sku = skuById(input.brief.skuId);
       if (!sku) throw new TRPCError({ code: 'BAD_REQUEST', message: 'Unknown product SKU.' });
       const sel: Selections = input.selections;
@@ -408,7 +418,8 @@ export const AppRouter = router({
   /** Solve the layout: up to 3 rule-compliant options from the same elements. */
   compose: signedInProcedure
     .input(z.object({ brief: BriefInput, selections: SelectionsInput }))
-    .mutation(({ input }) => {
+    .mutation(({ ctx, input }) => {
+      expressGuard(ctx.user, input.selections.scene);
       try {
         const spec = buildSpec(withLabel(input.brief), input.selections);
         const result = solve(spec);
@@ -444,6 +455,7 @@ export const AppRouter = router({
       })
     )
     .mutation(async ({ ctx, input }) => {
+      expressGuard(ctx.user, input.selections?.scene, input.spec?.scene);
       try {
         // Lessons the team confirmed for this dish go into every agent step.
         const lessons = await confirmedLessons(input.brief.country, input.brief.heroDish);

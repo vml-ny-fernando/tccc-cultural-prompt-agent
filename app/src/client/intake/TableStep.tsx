@@ -71,7 +71,9 @@ export function TableStep({
   const lighting = compose?.lighting;
   const [editOpen, setEditOpen] = useState(false);
 
-  const angleIds = config.data?.angles.map((a) => a.id).join(',') ?? '';
+  // Express (Fernando, 2026-12-15): one fixed layout and camera, so no other angles and no re-arranging.
+  const express = !!sel.scene?.express;
+  const angleIds = express ? '' : (config.data?.angles.map((a) => a.id).join(',') ?? '');
   // The same table from every angle: the items stay put, only the camera moves.
   const frames = useMemo(() => {
     if (!bp || !spec || !angleIds) return null;
@@ -128,18 +130,27 @@ export function TableStep({
   return (
     <section>
       <h1>Tablescape &amp; Camera</h1>
+      {express ? (
+        <p className={styles.lede}>
+          Express layout: three places around a 137 by 97 cm table, the shared vessel in front, seen from just off the near-right corner at 20 degrees.
+          The layout and camera are fixed so the bottles keep their true size.
+        </p>
+      ) : (
       <p className={styles.lede}>
         The recommended arrangement for your dish, sides and drink, drawn from the selected camera angle. Tap an angle below to see the same table
         from there: only the camera moves. Use Re-arrange to move anything or take it off the table.
       </p>
+      )}
 
       <div className={tableStyles.top}>
         <div className={`${styles.frame} ${tableStyles.frame}`}>
           {big ? <img className={styles.sketch} src={big} alt="Line drawing of the table from the selected camera angle" /> : <SkeletonBlock height="100%" />}
-          <button type="button" className={tableStyles.rearrange} onClick={() => setEditOpen(true)}>
-            <Move size={14} aria-hidden />
-            Re-arrange
-          </button>
+          {!express && (
+            <button type="button" className={tableStyles.rearrange} onClick={() => setEditOpen(true)}>
+              <Move size={14} aria-hidden />
+              Re-arrange
+            </button>
+          )}
         </div>
         {/* As tall as the drawing: the panel scrolls inside rather than stretching the row. */}
         <div className={tableStyles.barCell}>
@@ -163,7 +174,7 @@ export function TableStep({
 
       <div className={tableStyles.below}>
 
-        {cfg && cam && (
+        {cfg && cam && !express && (
           <div className={tableStyles.angles}>
             <RadioGroup aria-label="Camera angle" value={cam.angle} onChange={pick} orientation="horizontal" className={tableStyles.angleGroup}>
               <span className={tableStyles.angleLabel}>Camera angle</span>

@@ -159,12 +159,13 @@ export const SKU_CATALOG: Array<SkuInfo & { shortName: string; markets?: string[
   },
   // Iraq only. The client brief's single-serve pack for meals (Fernando, 2026-12-10, TCCC_Coke_IRAQ_250mL_Glass.png).
   // No GTIN or artwork code yet, so its photos are keyed by a made-up code: references/sku/COKE-IRAQ-250ML-GLASS/
-  // (front only) and public/sku/COKE-IRAQ-250ML-GLASS.jpg. Size from Fernando: 188-205 mm tall, about 56 mm across;
-  // set at 19.7 cm x 5.6 cm. Shared platters (quzi, mandi, masgouf, mashawi) still use the 1.75 L (iraq.md).
+  // (front only) and public/sku/COKE-IRAQ-250ML-GLASS.jpg. Size from Fernando (2026-12-15): 205 mm tall, 57 mm across
+  // (was 19.7 x 5.6 cm). Shared platters (quzi, mandi, masgouf, mashawi) use the 1.75 L in the standard flow (iraq.md);
+  // Express scenes use this bottle for every meal (Iraq Shopper brief).
   {
     id: "coke-iraq-250ml-glass", gtin: "COKE-IRAQ-250ML-GLASS", shortName: "250 mL glass bottle (Iraq)",
-    displayName: "Coca-Cola Original Taste 250 mL contour glass bottle", package: "contour-glass-bottle", volumeMl: 250, heightM: 0.197, radiusM: 0.028, markets: ["iraq"],
-    appearance: "single-serve 250 mL clear glass bottle in the classic contour shape, about three and a half times as tall as it is wide (19.7 cm tall, 5.6 cm across at its widest), with a red crown cap; filled to the base of the neck with dark cola that glows red-amber where light passes through and a thin line of foam at the surface, clear empty glass in the neck above it. Tall vertical flutes are moulded into the glass above and below the label, and the body pinches in at a contour waist low down before widening to a rounded base. A red label band around the middle carries the white Coca-Cola script logo with the white ribbon swoosh beneath it. Served chilled, with fine condensation droplets on the glass",
+    displayName: "Coca-Cola Original Taste 250 mL contour glass bottle", package: "contour-glass-bottle", volumeMl: 250, heightM: 0.205, radiusM: 0.0285, markets: ["iraq"],
+    appearance: "single-serve 250 mL clear glass bottle in the classic contour shape, about three and a half times as tall as it is wide (20.5 cm tall, 5.7 cm across at its widest), with a red crown cap; filled to the base of the neck with dark cola that glows red-amber where light passes through and a thin line of foam at the surface, clear empty glass in the neck above it. Tall vertical flutes are moulded into the glass above and below the label, and the body pinches in at a contour waist low down before widening to a rounded base. A red label band around the middle carries the white Coca-Cola script logo with the white ribbon swoosh beneath it. Served chilled, with fine condensation droplets on the glass",
   },
   // UAE, from Grip's OpenUSD digital twins (USD.zip, 2026-10-26). Sizes are measured from the twin geometry and the
   // reference photos are renders of the twins (tablescape/sku-renders/). GTIN-14 padded from Grip's GTIN-13 / GTIN-8.

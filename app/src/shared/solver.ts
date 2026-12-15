@@ -12,6 +12,7 @@ import { STANDARD_ANGLES, angleById, depthById, lookById, type AngleOption } fro
 import layoutPreferences from "../../rules/layout-preferences.json";
 import { isMultiServe, sceneItems, type ItemSpec } from "./scene";
 import { isFamily } from "./spec";
+import { EXPRESS_TABLE } from "./express";
 import type { Blueprint, CameraParams, Primitive, RuleResult, SceneSpec, Surface } from "./types";
 
 export interface Placed {
@@ -38,7 +39,8 @@ export type Archetype =
   | "seated-corner"
   | "seated-across"
   | "seated-solo"
-  | "family-spread";
+  | "family-spread"
+  | "express-3";
 
 export const ARCHETYPE_INFO: Record<Archetype, { name: string; idea: string }> = {
   "triangle-loop": { name: "Triangle Loop", idea: "a depth triangle from the entree to the drink and back to a far-left accent" },
@@ -54,6 +56,7 @@ export const ARCHETYPE_INFO: Record<Archetype, { name: string; idea: string }> =
   "seated-across": { name: "Over the Shoulder", idea: "two people face each other across the table, seen over the near person's shoulder" },
   "seated-solo": { name: "One at the Table", idea: "one person at the table, mid-meal: across from the camera, or only their hands" },
   "family-spread": { name: "Family Style", idea: "the whole dish in the middle of the table for about four to share, loose plates and a drink for each person around it" },
+  "express-3": { name: "Express", idea: "three diners around a 137 by 97 cm table, one at the far long side and one at each end, the shared vessel in front, seen from just off the near-right corner" },
 };
 
 export interface LayoutOption {
@@ -233,6 +236,8 @@ const VARIANTS: Record<Archetype, Variant[]> = {
   "seated-solo": [{ condAngle: 180, accentAngle: 150 }],
   // Placed by solveFamily, not by variants.
   "family-spread": [{ condAngle: 180, accentAngle: 150 }],
+  // Express places everything at fixed spots (solveExpress); this is never used.
+  "express-3": [{ condAngle: 180, accentAngle: 150 }],
 };
 
 function preferredPositions(items: ItemSpec[], spec: SceneSpec, archetype: Archetype, v: Variant): Map<string, Anchor> {
@@ -1302,6 +1307,8 @@ export function describe(archetype: Archetype, placed: Placed[]): string {
       return "a second place setting sits across the table, shifted aside so the hero's drink doesn't hide it";
     case "family-spread":
       return "the whole dish sits in the middle of the table for about four to share, the shared sides and bread around it, a loose stack of small plates at the front left, the hero Coca-Cola and its glass in the foreground at the right and the other drinks spread around the table";
+    case "express-3":
+      return "three diners, one on the far long side and one at each end, each with their own plate and drink, the shared vessel in front";
     case "seated-solo":
       return "one person at the table mid-meal, their plate in front of them, the Coca-Cola beside it";
     case "seated-across":
@@ -1439,6 +1446,11 @@ export function solve(spec: SceneSpec, maxOptions = 3): SolveResult {
 function solveSpec(spec: SceneSpec, maxOptions: number): Pick<SolveResult, "options" | "infeasible"> {
   const items = sceneItems(spec);
   const infeasible: SolveResult["infeasible"] = [];
+  if (spec.scene.express) {
+    // Express (Fernando, 2026-12-15): one fixed layout and camera, from the proxy that held scale.
+    const r = solveExpress(spec, items);
+    return typeof r === "string" ? { options: [], infeasible: [{ archetype: "express-3", reason: r }] } : { options: [r], infeasible };
+  }
   if (isFamily(spec.scene.party)) {
     // Family style (Fernando, 2026-11-14): about four people, the dish in the middle, no fixed places.
     const r = solveFamily(spec, items);
@@ -2440,5 +2452,78 @@ function solveFamily(spec: SceneSpec, items: ItemSpec[]): LayoutOption | string 
   const bp = toBlueprint(spec, placed, fit, archetype, 0, {}, rules, D, W, P1);
   bp.layout_meta.rationale = `Family Style: ${describe(archetype, placed)}.`;
   if (dropped.length) bp.layout_meta.rationale += ` The table was full, so ${dropped.join(", ")} were left out.`;
+  return { archetype, blueprint: bp };
+}
+
+// ---------------------------------------------------------------------------
+// Express: three diners, one fixed layout and camera (Fernando, 2026-12-15)
+// ---------------------------------------------------------------------------
+
+/**
+ * Where everything stands, in metres (x from the table's centre, + right; d from its near edge),
+ * from the three-diner proxy v4/v5 that held bottle scale and right-hand eating in the Weave tests
+ * (tablescape/prompts/iraq-shopper-meals/proxy-mandi/three-diners/). MAIN is the right-end diner,
+ * seated perpendicular to the others, nearest the camera, their bottle never blocked; MAIN_2 is the
+ * storyteller on the far long side; MAIN_3 is at the left end. Each bottle stands at its plate's
+ * upper right as its diner sees it. The shared vessel sits front centre, the addition between it
+ * and the left plate.
+ */
+export const EXPRESS_SPOTS: Record<string, { x: number; d: number }> = {
+  MAIN: { x: 0.525, d: 0.38 },
+  SKU: { x: 0.355, d: 0.478 },
+  MAIN_2: { x: 0.335, d: 0.793 },
+  SKU_2: { x: 0.13, d: 0.703 },
+  MAIN_3: { x: -0.461, d: 0.485 },
+  SKU_3: { x: -0.372, d: 0.28 },
+  SHARED_HERO: { x: 0.115, d: 0.311 },
+  BREAD_1: { x: -0.19, d: 0.5 },
+  SHARED_1: { x: -0.19, d: 0.5 },
+};
+
+/**
+ * The proxy's camera: just off the table's near-right corner, 40 cm above the tabletop, 20 degrees
+ * down, aimed at a tabletop point 55 cm in and 16.5 cm right of centre. The proxy used 28 mm on a
+ * 36 mm-wide 16:9 frame (65.5 degrees across); the app's 24 mm-tall sensor matches that at 33 mm.
+ */
+export const EXPRESS_CAMERA: CameraParams = (() => {
+  const focal = 33;
+  return { focalLengthMm: focal, fovDeg: fovFromFocal(focal), pitchDeg: 20, aspect: ASPECT, position: [0.5767, 0.4, 0.469], target: [0.165, 0, -0.55] };
+})();
+
+function solveExpress(spec: SceneSpec, items: ItemSpec[]): LayoutOption | string {
+  const archetype: Archetype = "express-3";
+  const W = EXPRESS_TABLE.width,
+    D = EXPRESS_TABLE.depth;
+  const placed: Placed[] = [];
+  for (const it of items) {
+    const at = EXPRESS_SPOTS[it.label];
+    if (!at) return `Express has no place for ${it.label}`;
+    placed.push({ item: it, x: at.x, d: at.d, yaw: 0 });
+  }
+  const P1 = placed.find((p) => p.item.label === "MAIN");
+  if (!P1) return "no hero plate";
+  const cam = EXPRESS_CAMERA;
+  const { boxes, proj } = project(placed, cam);
+  const sils = new Map<string, Poly[]>();
+  for (const p of placed) sils.set(p.item.label, silhouette(proj, p.item.def, p.x, p.d, p.yaw, p.item.extraHeight));
+  const fit: Fit = { cam, boxes, sils, rearY: proj.project(0, 0, D).y };
+  const out = placed.filter((p) => {
+    const b = boxes.get(p.item.label)!;
+    return b.x0 < 0 || b.x1 > 1 || b.y1 > 1 || b.y0 < 0;
+  });
+  const rules: RuleResult[] = [
+    {
+      id: "E1",
+      name: "Express",
+      pass: !out.length,
+      soft: true,
+      detail: out.length
+        ? `Partly out of frame: ${out.map((p) => p.item.label).join(", ")}.`
+        : "Express: fixed three-diner layout and camera; the one-diner framing rules (H1-H14) aren't checked here.",
+    },
+  ];
+  const bp = toBlueprint(spec, placed, fit, archetype, 0, {}, rules, D, W, P1);
+  const extra = placed.find((p) => p.item.kind === "bread" || p.item.kind === "shared-side");
+  bp.layout_meta.rationale = `Express: three diners, one on the far long side and one at each end, each with an entree plate and their own ${spec.sku.displayName} at the plate's upper right; ${placed.find((p) => p.item.label === "SHARED_HERO")?.item.name ?? "the shared vessel"} in front${extra ? ` and ${extra.item.name} beside it` : ""}. The camera stands just off the near-right corner, 40 cm above the tabletop, 20 degrees down.`;
   return { archetype, blueprint: bp };
 }

@@ -67,7 +67,8 @@ export type AccompanimentRole = z.infer<typeof AccompanimentRole>;
 
 export const Setting = z.enum(["indoor", "outdoor"]);
 export const Venue = z.enum(["home", "restaurant", "on-the-go"]);
-export const Party = z.enum(["1", "2", "group", "family"]);
+/** "3": three place settings, Express scenes only (shared/express.ts). */
+export const Party = z.enum(["1", "2", "3", "group", "family"]);
 export const TimeOfDay = z.enum(["morning", "midday", "golden-hour", "evening"]);
 export const Surface = z.enum([
   "table-2top",
@@ -247,6 +248,11 @@ export interface SceneSpec {
      * their forearms and hands reaching in. Unset = nobody at the table.
      */
     solo?: "facing" | "hands";
+    /**
+     * Express (Fernando, 2026-12-15, admins only): a fast-track scene from shared/express.ts. Three
+     * place settings on a 137 x 97 cm table, one fixed camera, no sauces, napkins or accents.
+     */
+    express?: string;
   };
   /** depth: a depth_of_field preset id (camera-options.json); unset means the default. */
   camera: { look: string; angle: string; depth?: string };

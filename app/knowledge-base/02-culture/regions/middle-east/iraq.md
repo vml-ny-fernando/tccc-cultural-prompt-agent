@@ -29,6 +29,7 @@ These rules hold for every Iraq scene, whatever the brief. Every "never" also wo
 - Tea (istikan) stays out of the hero zone so the Coke is the only drink in focus. Nargileh stays in the far background or out.
 - Shoes come off at the door in homes: no shoes on rugs or at a floor spread.
 - Portions follow the pack. With a single-serve pack (250 mL glass bottle, 450 mL plastic bottle), one portion. Quzi, mandi, masgouf and mashawi are shared platters and always use the 1.75 L bottle, never the 250 mL glass.
+- Express scenes (the fast-track three-diner set, see EXPRESS SET) follow the Iraq Shopper brief instead: every diner has their own 250 mL glass bottle, the shared platters included (Fernando, 2026-12-15). The 250 mL glass bottle is 20.5 cm tall and 5.7 cm across.
 - The app's "Sunday Lunch" means Friday lunch, the big family meal of the week.
 - People: follow who the user's brief asks for; this file doesn't pick a cast. People are removed from scenes for now. No identifiable children.
 
@@ -103,7 +104,7 @@ timman anbar rice + stew, samoon on the side, hero SKU per brief.
 
 - **Scale anchor:** the brief sets the pack. Iraq packs in the app: the
   1.75 L plastic bottle (31.6 cm tall) and the 450 mL contour plastic
-  bottle (21 cm tall), and the 250 mL contour glass bottle (19.7 cm tall,
+  bottle (21 cm tall), and the 250 mL contour glass bottle (20.5 cm tall,
   5.6 cm across), the client's single-serve pack for meals. Older notes below that mention a 330 mL can are
   superseded. Tableware fallback:
   `tableware-composition-reference.md` §2.
@@ -768,7 +769,7 @@ above; "agrees" means this file already said it.
 ### SCALE REFERENCE — IRAQ
 
 - The brief's pack is the scale anchor: 1.75 L plastic bottle 31.6 cm
-  tall, 450 mL plastic bottle 21 cm tall, 250 mL glass bottle 19.7 cm
+  tall, 450 mL plastic bottle 21 cm tall, 250 mL glass bottle 20.5 cm
   tall and 5.6 cm across.
 - Samoon ~20–25cm long [MEDIUM-LOW — flag]. Rice platter 35–40cm oval; stew
   bowl 15–18cm; masgouf carp 40–60cm whole before portioning [LOW — flag
@@ -975,7 +976,7 @@ SKU. No gambling cues. [LOW]
 ## DISH CATALOG
 
 **Scale note:** the brief's pack anchors every entry (1.75 L bottle 31.6 cm
-tall, 450 mL bottle 21 cm tall, 250 mL glass bottle 19.7 cm tall). Quzi, mandi, masgouf and mashawi are
+tall, 450 mL bottle 21 cm tall, 250 mL glass bottle 20.5 cm tall). Quzi, mandi, masgouf and mashawi are
 shared platters with the 1.75 L.
 
 #### Dish: Masgouf (national dish — Baghdad/Basra/Tigris)
@@ -1833,6 +1834,51 @@ anchor above. The Iraq pack is still unconfirmed (GAP LOG).
   - Arrangement: a centred twisted nest leaving a 3cm rim.
   - State cues: glossy cream, steam.
   - Absent on purpose: bacon or pancetta, wine.
+
+### EXPRESS SET (Iraq Shopper meals, fast-track composition, added 2026-12-15)
+
+Express is Scene Composer's fast-track composition (admins only). Each meal
+is fixed to five things: the number of diners, the scenery, the entree, one
+shared vessel and at most one addition. Sauces, dips, pickles, salads,
+napkins and accents are left out, because every extra prop is one more thing
+the image model resizes or repeats. The app reads the same meals from
+`src/shared/express.ts`; keep the two in step.
+
+- Prompt-ready line: "A table set for three friends: one entree plate and
+  one 250 mL glass Coca-Cola bottle at each place, the bottle at the
+  plate's upper right, one shared vessel in front, nothing else on the
+  table. No sauces, dips or pickles. Nobody in the picture."
+- Table and seating: a plain rectangular table about 137 by 97 cm. One
+  diner on the far long side, one at each end (the right-end diner sits
+  perpendicular to the others and is the hero, nearest the camera). Nobody
+  at a corner, no empty chairs.
+- Product: the 250 mL contour glass bottle for every meal, one per diner,
+  20.5 cm tall and 5.7 cm across, platters included (Iraq Shopper brief;
+  overrides the 1.75 L platter rule for Express only). All three bottles
+  are the same size; the shared vessel is about twice the bottle's height
+  across and the bottle is about three quarters of an entree plate.
+- Camera: just off the table's near-right corner, about 40 cm above the
+  tabletop, 20 degrees down, 28 mm full-frame equivalent, framed medium
+  tight on the tabletop. The room is dim, empty and about 6 m back, so
+  people can be added afterwards.
+- Time: night or no readable time of day.
+
+| Meal | Diners | Scenery | Entree (each diner's plate) | Shared vessel | One addition |
+|---|---|---|---|---|---|
+| Pepperoni pizza | 3 | casual Baghdad pizzeria-café at night | one slice of the beef-pepperoni pizza | the pizza on a round wooden board, about 34 cm | none |
+| Vegetarian pizza | 3 | casual Baghdad pizzeria-café at night | one slice of the vegetarian pizza | the pizza on a round wooden board, about 34 cm | none |
+| Pasta | 3 | casual Baghdad café-restaurant at night | a twisted nest of creamy chicken fettuccine | wide serving bowl of creamy chicken fettuccine, about 30 cm | none |
+| Fried chicken | 3 | Baghdad burger, broast and fried-chicken shop at night | two pieces of golden broast chicken | round steel tray of broast chicken and fries, about 40 cm | basket of samoon bread |
+| Burger | 3 | Baghdad burger, broast and fried-chicken shop at night | one double beef burger, about half the bottle's height | basket of fries to share, about 26 cm | none |
+| Falafel | 3 | Baghdad falafel and kass sandwich counter at night | one falafel samoon sandwich, the bread about the length of the bottle | round steel tray of extra falafel and fried aubergine, about 34 cm | none |
+| Mashawi | 3 | Baghdad kebab and tikka grill restaurant at night | a piece of flatbread with a lamb kebab log and a few tikka pieces | round steel mashawi tray, about 41 cm | basket of tannour flatbread |
+| Quzi | 3 | Baghdad apartment family dining room at night | a serving of yellow rice with raisins and nuts and a piece of roast lamb on top | round steel quzi platter, about 42 cm | basket of flatbread |
+| Mandi | 3 | Baghdad mandi house at night | a serving of orange-gold mandi rice with a piece of roast chicken on top | round steel mandi tray, about 41 cm | basket of flatbread |
+| Masgouf | 3 | masgouf restaurant on the Tigris in Baghdad at night | a piece of flatbread with flakes of grilled carp | large steel masgouf tray, about 45 cm | basket of tannour flatbread |
+| Meat kass | 3 | Baghdad falafel and kass sandwich counter at night | one meat kass samoon sandwich, the bread about the length of the bottle | basket of fries to share, about 26 cm | none |
+| Kebab | 3 | Baghdad kebab and tikka grill restaurant at night | one lamb kebab on a piece of flatbread with a grilled tomato | round steel kebab tray, about 41 cm | basket of tannour flatbread |
+| Rizo | 3 | Baghdad burger, broast and fried-chicken shop at night | a serving of rizo: yellow rice topped with crispy chicken and sauce zigzags | basket of crispy chicken pieces to share, about 26 cm | none |
+| Zinger sandwich | 3 | Baghdad burger, broast and fried-chicken shop at night | one zinger sandwich, about half the bottle's height | basket of fries to share, about 26 cm | none |
 
 ## SOURCES CONSULTED
 

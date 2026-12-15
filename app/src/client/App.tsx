@@ -112,6 +112,7 @@ export function App() {
     setStep,
     setBrief,
     choose,
+    setExpress,
     setPlace,
     describeClears,
     setDecision,
@@ -218,7 +219,9 @@ export function App() {
     }
   };
 
-  const stepOrder = STEP_ORDER;
+  // Express (admins only) fixes the food from the meal, so Preparation, Plating and Sides drop out of the rail.
+  const express = !!draft.sel.scene?.express;
+  const stepOrder = express ? STEP_ORDER.filter((id) => id !== 'prep' && id !== 'plating' && id !== 'sides') : STEP_ORDER;
   // The node workspace sits outside the rail; it goes back to Story & scene.
   const currentIndex = draft.step === 'workspace' ? stepOrder.length : stepOrder.indexOf(draft.step);
 
@@ -313,7 +316,9 @@ export function App() {
             onScene={(s) => choose('scene', s)}
             onPlace={setPlace}
             onGlass={(g) => choose('glass', g)}
-            onNext={() => setStep('prep')}
+            onNext={() => setStep(express ? 'layout' : 'prep')}
+            canExpress={profile.data?.role === 'admin'}
+            onExpress={setExpress}
           />
         );
 

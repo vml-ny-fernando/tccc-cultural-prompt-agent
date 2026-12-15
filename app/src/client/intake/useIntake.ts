@@ -274,6 +274,24 @@ export function useIntake() {
   }, []);
 
   /**
+   * Express on or off (Fernando, 2026-12-15): the Express meal fixes the scene and the food, so the
+   * preparation, plating and sides are set from it (or cleared when Express is turned off).
+   */
+  const setExpress = useCallback((scene: Scene, food: Pick<Selections, 'prep' | 'plating' | 'sides'> | null) => {
+    setDraft((d) => {
+      const next = sceneChange(d, scene);
+      const sel: Selections = { ...next.sel };
+      delete sel.prep;
+      delete sel.plating;
+      delete sel.sides;
+      delete sel.accent;
+      delete sel.napkin;
+      if (food) Object.assign(sel, food);
+      return { ...next, sel, decisions: {} };
+    });
+  }, []);
+
+  /**
    * The kind of place and the environment note refine the scene without
    * touching the surface or glass. A new kind of place changes what the food
    * is served on, so it clears the plating, sides and layout (see sceneChange);
@@ -465,6 +483,7 @@ export function useIntake() {
     setStep,
     setBrief,
     choose,
+    setExpress,
     setPlace,
     describeClears,
     setDecision,

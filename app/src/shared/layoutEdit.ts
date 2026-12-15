@@ -74,6 +74,8 @@ export function primitiveDef(p: Primitive): ProxyDef {
     const kind = p.proxy.includes("fountain-cup") ? "lathe-cup" : p.proxy.includes("can") ? "lathe-can" : "lathe-bottle";
     return { kind, radius: p.dimensions.width / 2, height: p.dimensions.height, tall: true };
   }
+  // Express's shared vessel (scene.ts expressItems): a low round tray of the meal's own size, food heaped on it.
+  if (p.proxy === "express-tray") return { kind: "cylinder", radius: p.dimensions.width / 2, height: 0.03 };
   return VESSELS[p.proxy as keyof typeof VESSELS] ?? { kind: "cylinder", radius: p.dimensions.width / 2, height: p.dimensions.height };
 }
 

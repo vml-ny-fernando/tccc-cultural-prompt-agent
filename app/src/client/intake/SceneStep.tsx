@@ -12,6 +12,7 @@ import { Switch } from '../ui/Switch.tsx';
 import { TextArea } from '../ui/TextArea.tsx';
 import { DEFAULT_POSE, POSES, poseById } from '../../shared/poses.ts';
 import { VENUE_TYPES, venueType } from '../../shared/venues.ts';
+import { expressFood, expressMeal, expressMealFor, expressMealsFor, type ExpressMeal } from '../../shared/express.ts';
 import { TIME_LABELS, type Brief } from './types.ts';
 import noteStyles from './DecisionStep.module.css';
 import styles from './SceneStep.module.css';
@@ -79,6 +80,8 @@ export function SceneStep({
   onPlace,
   onGlass,
   onNext,
+  canExpress = false,
+  onExpress,
 }: {
   brief: Brief;
   sel: Selections;
@@ -90,6 +93,9 @@ export function SceneStep({
   onPlace: (patch: { venueType?: string | undefined; environmentNote?: string | undefined }) => void;
   onGlass: (g: boolean) => void;
   onNext: () => void;
+  /** Admins only (Fernando, 2026-12-15); the server refuses Express from anyone else. */
+  canExpress?: boolean;
+  onExpress?: (scene: Scene, food: ReturnType<typeof expressFood> | null) => void;
 }) {
   // Held to what this build offers, so a saved project that picked two people opens as one.
   const scene: Scene = limitScene(
@@ -121,6 +127,89 @@ export function SceneStep({
 
   const solo = scene.party === '1';
 
+  // Express: the meal fixes the place, the table, the party of three and the food.
+  const expressMeals = canExpress ? expressMealsFor(brief.country) : [];
+  const meal = expressMeal(scene.express);
+  const expressScene = (m: ExpressMeal): Scene => ({
+    setting: 'indoor',
+    venue: m.venue,
+    venueType: m.venueType,
+    party: '3',
+    time: scene.time ?? 'evening',
+    ...(scene.environmentNote ? { environmentNote: scene.environmentNote } : {}),
+    express: m.id,
+  });
+  const turnExpress = (on: boolean) => {
+    if (!onExpress) return;
+    if (on) {
+      const m = expressMealFor(brief.country, brief.heroDish) ?? expressMeals[0];
+      if (m) onExpress(expressScene(m), expressFood(m));
+    } else {
+      onExpress({ setting: 'indoor', venue: 'home', party: '1', ...(scene.time ? { time: scene.time } : {}) }, null);
+    }
+  };
+  const expressSwitch = canExpress && onExpress && (
+    <div className={styles.field}>
+      <span className={styles.fieldLabel}>Express</span>
+      <Switch isSelected={!!meal} onChange={(on) => expressMeals.length && turnExpress(on)}>
+        {meal ? 'On: fast-track composition for three' : 'Off'}
+      </Switch>
+      <div className={styles.hint}>
+        {expressMeals.length
+          ? 'Admins only. A fixed three-diner table, one shared vessel and at most one addition, framed tight at 20 degrees with a true-size bottle. Skips Preparation, Plating and Sides.'
+          : 'Admins only. Express meals exist for Iraq so far.'}
+      </div>
+    </div>
+  );
+
+  if (meal) {
+    return (
+      <section>
+        <h1>Time &amp; Place</h1>
+        <p>Express: pick the meal. The table, the camera and everything on it are set from it.</p>
+        {expressSwitch}
+        <div className={styles.field}>
+          <Select
+            label="Meal"
+            value={meal.id}
+            onChange={(id) => {
+              const m = expressMeal(id);
+              if (m && onExpress) onExpress(expressScene(m), expressFood(m));
+            }}
+            options={expressMeals.map((m) => ({ id: m.id, label: m.label }))}
+          />
+          <div className={styles.hint}>
+            Three diners. Entree: {meal.plate}. Shared vessel: {meal.shared.name}. Addition: {meal.addition?.name ?? 'none'}. No sauces or dips.
+          </div>
+        </div>
+        <div className={styles.placeRow}>
+          <TextArea
+            label="Scenery (optional)"
+            value={scene.environmentNote ?? ''}
+            onChange={(v) => onPlace({ environmentNote: v })}
+            placeholder={meal.scenery}
+            rows={2}
+          />
+          <div className={styles.hint}>Leave empty for the meal&rsquo;s usual place. The background stays dim, far back and empty of people.</div>
+        </div>
+        <div className={styles.field}>
+          <label className={styles.fieldLabel}>Time of day</label>
+          <SegmentedControl
+            aria-label="Time of day"
+            value={time ?? null}
+            onChange={(v) => update({ time: v as Scene['time'] })}
+            options={TIME_OPTIONS.map((t) => ({ value: t, label: TIME_LABELS[t] ?? t }))}
+          />
+        </div>
+        <StepActions>
+          <Button variant="primary" iconEnd={<ArrowRight size={16} aria-hidden />} onPress={onNext}>
+            Continue
+          </Button>
+        </StepActions>
+      </section>
+    );
+  }
+
   return (
     <section className={clearsNote ? noteStyles.withNote : undefined}>
       <h1>Time &amp; Place</h1>
@@ -135,6 +224,8 @@ export function SceneStep({
           redo the layout.
         </Alert>
       )}
+
+      {expressSwitch}
 
       <div className={styles.field}>
         <SegmentedControl

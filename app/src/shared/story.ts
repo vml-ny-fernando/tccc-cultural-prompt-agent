@@ -162,8 +162,10 @@ function labelVessel(spec: SceneSpec, proxy: string, role: string, style?: strin
       : spec.sku.appearance
       ? `It is a ${spec.sku.appearance}; print nothing on it beyond that real label`
       : `${spec.sku.package === "can" ? "The can shows the white Coca-Cola script logo on red" : "A solid red label band wraps the middle of the bottle, with the white Coca-Cola script logo"}; print no other words, sizes or descriptions on it`;
-    const text = `exactly one ${shape}, about ${h} cm tall, standing upright and facing the camera straight on${spec.sku.unbranded ? "" : " so the full logo reads"}, ${cold}. ${openingText(spec)} ${label}.${isPartnerDrink ? (family ? " This is another person's own, a duplicate of the hero one." : " This is the second diner's own, a duplicate of the other one.") : ""}`;
-    return { vessel: `the ${spec.sku.displayName}, about ${h} cm tall${isPartnerDrink ? (family ? " (another person's)" : " (the second diner's)") : ""}`, fixedText: text[0].toUpperCase() + text.slice(1) };
+    const express = !!spec.scene.express;
+    const whose = express ? "another diner's" : family ? "another person's" : "the second diner's";
+    const text = `exactly one ${shape}, about ${h} cm tall, standing upright and facing the camera straight on${spec.sku.unbranded ? "" : " so the full logo reads"}, ${cold}. ${openingText(spec)} ${label}.${isPartnerDrink ? (express ? " This is another diner's own, an exact duplicate of SKU at the same real size, standing at the upper right of that diner's plate." : family ? " This is another person's own, a duplicate of the hero one." : " This is the second diner's own, a duplicate of the other one.") : ""}`;
+    return { vessel: `the ${spec.sku.displayName}, about ${h} cm tall${isPartnerDrink ? ` (${whose})` : ""}`, fixedText: text[0].toUpperCase() + text.slice(1) };
   }
   if (proxy === "bell-glass") {
     const text = `Exactly one classic Coca-Cola bell glass, about ${cm(BELL_GLASS.height)} cm tall: a stemless tumbler with a heavy flat base and a narrow lower body that swells into a rounded bell shape near the top, the white Coca-Cola script on the bell (no stem, not a goblet, wine glass, pint glass or straight-sided tumbler). ${glassRules.glass.fill_prompt[0]!.toUpperCase()}${glassRules.glass.fill_prompt.slice(1)}, with ice and a thin head of foam, the logo facing the camera.${role === "partner-glass" ? (family ? " This is another person's glass." : " This is the second diner's own glass.") : ""}`;
@@ -196,6 +198,7 @@ function labelVessel(spec: SceneSpec, proxy: string, role: string, style?: strin
     const text = `A plain ${kind} (${NAPKIN_SIZES[size].inches} inches, about ${NAPKIN_SIZES[size].cm} cm square unfolded): ${cloth}, folded only twice, in thirds and then in half, into a flat rectangle about ${w} by ${d} cm and a few millimetres thick. It lies flat, long side toward the camera, ${cutlery ? `with a ${cutlery} on top, ${facing}` : "with nothing on it"}. Not a thick stack of folds, no decorative fold, no napkin ring. No print or text on the napkin.`;
     return { vessel: `a folded ${material} napkin`, fixedText: text };
   }
+  if (proxy === "express-tray") return { vessel: `a round ${style ? `${style} ` : ""}serving vessel, about ${expressTrayCm(spec)} cm across` };
   if (proxy in VESSELS) return { vessel: vesselPhrase(proxy as Vessel, style) };
   return { vessel: proxy };
 }
@@ -339,6 +342,7 @@ export function familyLayout(bp: Blueprint): boolean {
 
 function whereOnTable(bp: Blueprint, id: string): string {
   const p = bp.primitives.find((q) => q.id === id)!;
+  if (expressLayout(bp)) return expressWhere(bp, p);
   if (familyLayout(bp)) return whereInFrame(bp, p);
   // Two diners sit at a right angle around a corner (seated people or just their settings): the
   // camera looks across that corner, so say where things land in the frame.
@@ -382,6 +386,16 @@ export function countsSentence(bp: Blueprint): string {
   const cup = skuProxyKey.includes("fountain-cup");
   const pkg = cup ? "cup" : skuProxyKey.includes("can") ? "can" : "bottle";
   const big = ["main", "partner-main", "shared-hero", "glass", "partner-glass", "sku", "partner-sku", "person"];
+  if (expressLayout(bp)) {
+    const extra = bp.primitives.filter((p) => !big.includes(p.role)).map((p) => p.id);
+    const ex = [
+      `exactly ${w(portions)} entree plates, one per diner (MAIN, MAIN_2, MAIN_3), each with one portion`,
+      `exactly one shared vessel (SHARED_HERO) in front`,
+      `exactly ${w(products)} Coca-Cola ${products === 1 ? pkg : `${pkg}s`}, one at each plate's upper right, all the same size`,
+      ...(extra.length ? [`one ${extra.join(", ")}`] : []),
+    ];
+    return `Count: ${ex.join("; ")}. Add no other plates, bowls, baskets, ramekins, sauce cups, glasses, cups, bottles, napkins or cutlery sets anywhere on the table, and never a fourth bottle.`;
+  }
   if (familyLayout(bp)) {
     const plates = bp.primitives.filter((p) => p.role === "plate-stack");
     const fam = [
@@ -448,7 +462,10 @@ export function storyFacts(spec: SceneSpec, bp: Blueprint): StoryFacts {
   const holding = holders.length === 2 ? " Both people hold their own drink." : holders.length ? ` ${holders[0]} holds their own drink.` : "";
   const solo = soloMode(bp);
   const family = familyLayout(bp);
-  const serving = family
+  const express = expressLayout(bp);
+  const serving = express
+    ? `Each of the three diners has their own ${spec.sku.displayName}, served as is, no glass, standing at the upper right of their own plate as they sit (SKU at the right-end diner's plate, SKU_2 at the far diner's, SKU_3 at the left-end diner's). The three bottles are identical and the same real size; none stands in front of a plate or in the middle of the table.`
+    : family
     ? isLargeSku(spec.sku)
       ? `A ${spec.sku.displayName} stands in the foreground as the one shared bottle for the table, fully visible with nothing in front of it, its label to the camera${spec.sku.glass ? ", with branded bell-shaped Coca-Cola glasses filled to the top spread around the table, one per person" : ""}.`
       : `Each person at the table has their own ${spec.sku.displayName}${spec.sku.glass ? " with a branded bell-shaped Coca-Cola glass filled to the top" : ", served as is, no glass"}; the hero one stands in the foreground, the others spread around the table.`
@@ -484,8 +501,10 @@ export function storyFacts(spec: SceneSpec, bp: Blueprint): StoryFacts {
     lookSentence: lookSentence(lookById(spec.camera.look), drinks, depthById(spec.camera.depth)),
     angleSentence: angleSentence(angleById(spec.camera.angle)),
     backgroundPerspective: [backgroundPerspectiveSentence(angleById(spec.camera.angle)), turnedRoomSentence(bp)].filter(Boolean).join(" "),
-    viewSentence: cornerViewSentence(spec, bp),
-    framingSentence: solo === "hands"
+    viewSentence: express ? expressViewSentence(bp) : cornerViewSentence(spec, bp),
+    framingSentence: express
+      ? "A medium-tight table shot: the camera stands just off the table's near-right corner, about 40 cm above the tabletop and tilted 20 degrees down, so the three place settings, the shared vessel and the three bottles fill the frame, with only a thin band of dim, far-away room above the table. Leave room around each place for people to be added later, but show nobody now."
+      : solo === "hands"
       ? "The camera looks across the table at one person's meal, low and close like the brand's meal photography: the food and the Coca-Cola products sit sharp in the frame, and PERSON_1's hand and forearm reach in from the right edge toward their drink, the rest of them out of frame."
       : solo
       ? "The camera looks across the table at one person mid-meal, low and close like the brand's meal photography: the food and the Coca-Cola products sit sharp in the front of the frame, and PERSON_1 sits just behind them facing the camera, the top edge of the frame cutting across them between the chin and the nose, so we see their shoulders, arms and hands but never their eyes."
@@ -507,7 +526,10 @@ export function storyFacts(spec: SceneSpec, bp: Blueprint): StoryFacts {
       // Only a label with no fixed text of its own (currently just MAIN_2) borrows another
       // label's agent-written text; NAPKIN_SET_2/SKU_2/GLASS_2 already got their own fixedText above.
       if (!base.fixedText && p.same_as) {
-        return { ...base, sameAs: p.same_as, sameAsPrefix: "The second diner's plate, the same dish as MAIN in a matching portion: " };
+        const prefix = express
+          ? `${p.id === "MAIN_2" ? "The far diner's" : "The left-end diner's"} entree plate, the same dish as MAIN in a matching portion: `
+          : "The second diner's plate, the same dish as MAIN in a matching portion: ";
+        return { ...base, sameAs: p.same_as, sameAsPrefix: prefix };
       }
       return base;
     }),
@@ -517,7 +539,7 @@ export function storyFacts(spec: SceneSpec, bp: Blueprint): StoryFacts {
       "Transform image 1 into a photograph. Image 1 is a layout guide: each colored shape is one object, and its label names the text below that describes it. Keep every object exactly where its shape sits, at the same size, and keep the same camera position and framing; do not zoom in, crop tighter or add objects. Remove all shapes, labels and outlines. The faint grid on the table top, the floor and the back wall, and the thin light line across the frame where there is one (the camera's eye level), are perspective guides: build the floor, walls, doorways, windows, shelves and furniture on that same floor plane and wall, so their lines recede to the same vanishing points and meet the same eye level as the table, and the wall grid's upright lines show the slant every upright in the room (door and window frames, shelf sides, chair and table legs) takes in this view. Do not draw the grid or the line.",
     scaleSentence: scaleSentence(bp),
     productScale: productScaleSentence(spec, bp),
-    exclusions: `Only the ${tableItems} objects described above are on the table${seated ? " or in hand" : ""}, and no other drinks or glasses (no beer, wine, water or juice). ${countsSentence(bp)} No text anywhere except the Coca-Cola product's own label: no menus, signs, posters or writing in the background either.${spec.napkinSet && !spec.napkinSet.cutlery.length ? " No fork, knife, spoon or chopsticks anywhere on the table." : ""} ${seated ? seatedPeopleRule(bp) : BACKGROUND_PEOPLE_RULE}`,
+    exclusions: `Only the ${tableItems} objects described above are on the table${seated ? " or in hand" : ""}, and no other drinks or glasses (no beer, wine, water or juice). ${countsSentence(bp)} No text anywhere except the Coca-Cola product's own label: no menus, signs, posters or writing in the background either.${spec.napkinSet && !spec.napkinSet.cutlery.length ? " No fork, knife, spoon or chopsticks anywhere on the table." : ""} ${seated ? seatedPeopleRule(bp) : express ? EXPRESS_PEOPLE_RULE : BACKGROUND_PEOPLE_RULE}`,
   });
 }
 
@@ -612,7 +634,7 @@ export function productScaleSentence(spec: SceneSpec, bp: Blueprint): string {
   const parts = [
     spec.sku.package === "fountain-cup"
       ? `${skuThe(spec.sku)} is ${cm(sku.height)} cm tall with its lid and ${cm(2 * sku.radius!)} cm across the top, narrowing to ${cm(2 * sku.radius! * CUP_BASE_RATIO)} cm at the base, its straw rising another ${cm(CUP_STRAW_ABOVE_M)} cm above the lid`
-      : `the Coca-Cola ${pkg} is ${cm(sku.height)} cm tall and ${cm(2 * sku.radius!)} cm wide`,
+      : `the Coca-Cola ${pkg} is ${Math.round(sku.height * 1000) / 10} cm tall and ${Math.round(sku.radius! * 2000) / 10} cm wide`,
   ];
   if (main) {
     const noun = main.proxy in VESSEL_SHORT ? VESSEL_SHORT[main.proxy as Vessel] : "dish";
@@ -624,6 +646,11 @@ export function productScaleSentence(spec: SceneSpec, bp: Blueprint): string {
     parts.push(
       `the glass is ${cm(BELL_GLASS.height)} cm tall and ${cm(2 * BELL_GLASS.radius!)} cm across the rim, ${r < 0.97 ? `shorter than the ${pkg}: ${share(r)} its height` : r <= 1.03 ? `about as tall as the ${pkg}` : `taller than the ${pkg}: ${share(r)} its height`}`,
     );
+  }
+  if (expressLayout(bp)) {
+    const tray = bp.primitives.find((p) => p.id === "SHARED_HERO");
+    if (tray) parts.push(`the shared vessel (SHARED_HERO) is about ${cm(tray.dimensions.width)} cm across, ${share(tray.dimensions.width / sku.height)} the ${pkg}'s height`);
+    parts.push(`all three ${pkg}s are the same size; the near one (SKU) looks a little bigger only by perspective, never more than the plate beside it does`);
   }
   const frame = frameShareSentence(bp, pkg);
   const hand = bp.primitives.some((p) => p.role === "person") ? " An adult hand is about 19 cm from wrist to fingertip; keep the product in that proportion where it is held." : "";
@@ -799,4 +826,41 @@ export function productSwapPrompt(spec: SceneSpec, facts: StoryFacts): string {
   ]
     .filter(Boolean)
     .join(" ");
+}
+
+/** Express: people are added afterwards, so the photograph has none, not even far behind. */
+const EXPRESS_PEOPLE_RULE =
+  "No people anywhere in the image: nobody at the table, no hands, fingers or arms, and no one in the background, not even as a blur. The room behind is dim, empty and far away (about 6 m back), with no other set tables or empty chairs close to this one.";
+
+/** Express (Fernando, 2026-12-15): three diners around a 137 x 97 cm table, one fixed camera. */
+export function expressLayout(bp: Blueprint): boolean {
+  return bp.layout_meta.archetype === "Express";
+}
+
+function expressTrayCm(spec: SceneSpec): number {
+  return Math.round((sceneItems(spec).find((i) => i.label === "SHARED_HERO")?.def.radius ?? 0.2) * 200);
+}
+
+const EXPRESS_WHO: Record<string, [string, string]> = {
+  "": ["the right-end diner's place, nearest the camera", "the right-end diner's"],
+  "2": ["the far diner's place, on the far long side", "the far diner's"],
+  "3": ["the left-end diner's place", "the left-end diner's"],
+};
+
+function expressWhere(bp: Blueprint, p: Primitive): string {
+  const b = p.screen_bbox;
+  const cx = b ? (b.x0 + b.x1) / 2 : 0.5;
+  const cy = b ? (b.y0 + b.y1) / 2 : 0.5;
+  const h = cx < 0.38 ? "left" : cx > 0.62 ? "right" : "centre";
+  const v = cy < 0.4 ? "lower" : cy > 0.6 ? "upper" : "middle";
+  const spot = h === "centre" ? `${v} centre of the frame` : `${v} ${h} of the frame`;
+  const n = p.id.match(/_(\d)$/)?.[1] ?? "";
+  if (p.role === "shared-hero") return `${spot}, in front between the three places, shared by everyone`;
+  if (p.role === "bread" || p.role === "shared-side") return `${spot}, beside the shared vessel, within everyone's reach`;
+  if (p.role === "sku" || p.role === "partner-sku") return `${spot}, at the upper right of ${EXPRESS_WHO[n]?.[1] ?? "its diner's"} plate, as that diner sits`;
+  return `${spot}, ${EXPRESS_WHO[n]?.[0] ?? "a diner's place"}`;
+}
+
+function expressViewSentence(bp: Blueprint): string {
+  return `The camera is not square to the table: it stands just off the table's near-right corner and is turned toward the far-left, so the table's edges run diagonally across the frame, exactly as in image 1. Three places are set: one at the table's right end nearest the camera (MAIN, the hero, its bottle SKU fully visible and never blocked), one on the far long side (MAIN_2), and one at the left end (MAIN_3). The ends face each other across the table; the far place faces the camera. Nobody sits at the corners. Keep every plate and bottle exactly where image 1 puts it.`;
 }

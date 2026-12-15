@@ -3,6 +3,7 @@
 import { BELL_GLASS, MASS_HEIGHT, VESSELS, napkinDef, skuProxy, type ProxyDef } from "./registry";
 import { isLargeSku } from "./rules";
 import { FAMILY_SIZE, isFamily } from "./spec";
+import { EXPRESS_DINERS, expressMeal } from "./express";
 import type { Layer, SceneSpec } from "./types";
 
 export type ItemKind =
@@ -44,6 +45,7 @@ const L2: Layer = "Layer_2_Secondary_Side";
 const L3: Layer = "Layer_3_Tertiary_Accent";
 
 export function sceneItems(spec: SceneSpec): ItemSpec[] {
+  if (spec.scene.express) return expressItems(spec);
   const items: ItemSpec[] = [];
   const shared = spec.entree.plating.service === "shared";
   const mass = MASS_HEIGHT[spec.entree.prep.massClass];
@@ -243,9 +245,53 @@ export function itemCount(spec: SceneSpec): number {
 }
 
 export function needsAccent(spec: SceneSpec): boolean {
+  // Express adds nothing beyond its fixed items (Fernando, 2026-12-15).
+  if (spec.scene.express) return false;
   return itemCount(spec) % 2 === 0;
 }
 
 export function isMultiServe(spec: SceneSpec): boolean {
   return isLargeSku(spec.sku);
+}
+
+/**
+ * Express (Fernando, 2026-12-15): three place settings, each an entree plate and its own
+ * single-serve drink, the shared vessel in front and at most one addition. Nothing else.
+ */
+function expressItems(spec: SceneSpec): ItemSpec[] {
+  const meal = expressMeal(spec.scene.express);
+  const mass = MASS_HEIGHT[spec.entree.prep.massClass];
+  const plate = meal?.plate ?? `a plated portion of ${spec.entree.name}`;
+  const items: ItemSpec[] = [];
+  items.push({
+    label: "MAIN",
+    kind: "main",
+    layer: L1,
+    name: `${plate}, on the hero diner's entree plate (the diner at the right end of the table)`,
+    proxyKey: "plate",
+    def: VESSELS.plate,
+    extraHeight: Math.min(mass, 0.06),
+  });
+  items.push({ label: "SKU", kind: "sku", layer: L1, name: spec.sku.displayName, proxyKey: `sku:${spec.sku.id}`, def: skuProxy(spec.sku), extraHeight: 0 });
+  const radius = (meal?.shared.diameterM ?? 0.41) / 2;
+  items.push({
+    label: "SHARED_HERO",
+    kind: "shared-hero",
+    layer: L2,
+    name: meal?.shared.name ?? `${spec.entree.name}, to share`,
+    // Not a VESSELS key, so the proxy draws it from its own size: a round vessel of the meal's diameter.
+    proxyKey: "express-tray",
+    def: { kind: "cylinder", radius, height: 0.03 },
+    extraHeight: Math.min(mass, 0.06),
+    style: spec.entree.plating.vesselStyle,
+  });
+  for (const a of spec.accompaniments.slice(0, 1)) {
+    items.push({ label: a.role === "bread" ? "BREAD_1" : "SHARED_1", kind: a.role === "bread" ? "bread" : "shared-side", layer: L2, name: a.name, proxyKey: a.vessel, def: VESSELS.basket, extraHeight: 0.04, style: a.vesselStyle });
+  }
+  const whose = ["", "", "the diner on the far long side", "the diner at the left end"];
+  for (let k = 2; k <= EXPRESS_DINERS; k++) {
+    items.push({ label: `MAIN_${k}`, kind: "partner-main", layer: L3, name: `${plate}, on ${whose[k]}'s entree plate, matching MAIN`, proxyKey: "plate", def: VESSELS.plate, extraHeight: Math.min(mass, 0.06), sameAs: "MAIN" });
+    items.push({ label: `SKU_${k}`, kind: "partner-sku", layer: L3, name: `${spec.sku.displayName} (${whose[k]}'s)`, proxyKey: `sku:${spec.sku.id}`, def: skuProxy(spec.sku), extraHeight: 0, sameAs: "SKU" });
+  }
+  return items;
 }

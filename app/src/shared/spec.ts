@@ -5,6 +5,7 @@ import { SKU_CATALOG, seatLikeSurface, withoutRoundTable } from "./registry";
 import { DEFAULT_POSE } from "./poses";
 import { glassRule, timeFromOccasion } from "./rules";
 import { venueType } from "./venues";
+import { expressFood, expressMeal } from "./express";
 import type { AccentChoice, IntakeInput, Occasion, PlatingChoice, PrepChoice, SceneSpec, SidesChoice, SkuInfo, Surface } from "./types";
 
 /** Occasions that get an everyday dinner-size napkin; the rest get a luncheon napkin. */
@@ -30,6 +31,8 @@ export interface Selections {
     seating?: "corner" | "across";
     /** One person at the table (party "1", seated): across the table facing the camera, or only their hands. */
     solo?: "facing" | "hands";
+    /** Express meal id (shared/express.ts); admins only, checked on the server. */
+    express?: string;
   };
   glass?: boolean;
   camera?: { look: string; angle: string };
@@ -133,6 +136,7 @@ export function resolveGlass(sku: SkuInfo, venue: SceneSpec["scene"]["venue"], a
 export function buildSpec(brief: IntakeInput & { countryLabel?: string }, sel: Selections): SceneSpec {
   const sku = skuById(brief.skuId);
   if (!sku) throw new Error(`unknown SKU ${brief.skuId}`);
+  if (sel.scene?.express) return buildExpressSpec(brief, sel, sku);
   if (!sel.prep || !sel.plating || !sel.sides || !sel.scene || !sel.camera) throw new Error("intake is not complete");
   const scene = limitScene(sel.scene);
   const time = scene.time ?? timeFromOccasion(brief.occasion) ?? "midday";
@@ -184,5 +188,44 @@ export function buildSpec(brief: IntakeInput & { countryLabel?: string }, sel: S
             targets: "MAIN",
           },
     accent: sel.accent ?? null,
+  };
+}
+
+/**
+ * Express (Fernando, 2026-12-15): the meal fixes the food, the table and the camera. Three place
+ * settings, the shared vessel and at most one addition; one single-serve drink per diner and no
+ * glass, napkins or accent. The camera angle is the diner's-eye 20 degrees; the solver places it.
+ */
+function buildExpressSpec(brief: IntakeInput & { countryLabel?: string }, sel: Selections, sku: SkuInfo): SceneSpec {
+  const scene = sel.scene!;
+  const meal = expressMeal(scene.express);
+  if (!meal) throw new Error(`unknown Express meal ${scene.express}`);
+  const food = expressFood(meal);
+  const place = venueType(meal.venue, scene.venueType ?? meal.venueType);
+  return {
+    specVersion: "0.2",
+    operatingUnit: brief.operatingUnit,
+    country: brief.country,
+    countryLabel: brief.countryLabel ?? brief.country,
+    region: brief.region ?? "",
+    occasion: brief.occasion,
+    heroDish: meal.label,
+    scene: {
+      setting: "indoor",
+      venue: meal.venue,
+      party: "3",
+      time: scene.time ?? "evening",
+      surface: "restaurant-table",
+      surfaceText: "a plain rectangular table, about 137 by 97 cm",
+      venueType: place?.id,
+      environmentNote: scene.environmentNote?.trim() || meal.scenery,
+      express: meal.id,
+    },
+    camera: { look: sel.camera?.look ?? "close-hero", angle: "diners-eye" },
+    sku: { ...sku, glass: false },
+    entree: { name: meal.label, prep: food.prep, plating: food.plating },
+    accompaniments: food.sides.accompaniments,
+    napkinSet: null,
+    accent: null,
   };
 }

@@ -75,6 +75,63 @@ This file holds the reusable, brand-agnostic composition rules and vessel dimens
 | Condiment ramekin (round) | 6–8cm diameter | 0.25–0.3× hero plate |
 | Condiment bowl/dish | 10–12cm diameter | 0.25–0.3× hero plate |
 
+## 2b. Table dimensions & seating (dining table size per person, family style, shared dishes)
+
+**Prompt-ready:** each diner gets about 60 cm of table edge; a table that holds shared dishes down the centre is at least 90 cm wide; tabletops sit about 75 cm off the floor with chair seats about 45 cm. Never squeeze more diners onto a side than 60 cm each allows, and never stretch a table to fit more food.
+
+Sources: Walnutry dining table size guide (US, inches converted) [W]; Ekomia table size guide (Germany) [E]; Hausjournal "Esstisch Platz pro Person" (Germany) [H]; furniture.co.uk dining table size guide (UK) [F]; Homebox 8-seater listings, UAE/KSA (Bali, Urban, Lality, Ashwell, Majesty) [HB]; uae.md M22 for formal villa rooms. All fetched 2026-12-15. Confidence MEDIUM: furniture retailers and home guides, not standards bodies.
+
+**Space per diner (all markets):**
+
+| Measure | Value | Notes |
+|---|---|---|
+| Table edge per diner | 60 cm standard | 50 cm tight, 70–76 cm generous, under 55 cm reads crowded [W][E][H][F] |
+| Place-setting zone | 60 × 40 cm | width × depth from the table edge [E] |
+| Clear centre strip | 10–20 cm | 90 cm table = 40 cm setting each side + 10 cm centre [H] |
+| Seat to underside of table | 18–30 cm | knees and thighs clear the apron [W][E][H] |
+
+**Rectangular table size by number of diners:**
+
+| Diners | US homes [W] | Europe / UK homes [E][H][F] | Gulf homes (UAE/KSA) [HB][M22] |
+|---|---|---|---|
+| 2 | — | 80 × 80 or 100 × 75 | — |
+| 4 | 122 × 76 | 120–140 × 80–90 | — |
+| 6 | 183 × 91 | 160–180 × 90 | 180 × 90 |
+| 8 | 213–244 × 102 | 200–240 × 95–100 | 210–240 × 100–104 (most common 220 × 100) |
+| 10 | 244–274 × 112 | 240–300 × 100–110 | 280 × 90 (extended) to 280–300 × 110 |
+| 12 | 305 × 112 | 300–350 × 110–120 | 280–300 × 110 |
+
+- Width: 80 cm narrow, 90 cm comfortable, 100 cm generous. Tables 180 cm and longer are usually 100 cm wide; 300 cm and longer about 120 cm [H].
+- **Under 90 cm wide there is no room for shared dishes down the centre** [W]. Family-style platters belong on a dining table of 90 cm or wider, never on a café, bistro, apartment or 70–80 cm restaurant table.
+- Diners at the head add about 40 cm per end [H].
+- Gulf family tables run large: 8-seaters of 220–240 × 100 cm are the everyday listing size, and many extend (180 → 280 cm). Formal villa rooms go to 420–440 × 120 cm for 16 (uae.md M22).
+
+**Round table diameter by number of diners:**
+
+| Diners | US [W] | Europe / UK [E][H][F] |
+|---|---|---|
+| 4 | 91–122 | 90–110 |
+| 6 | 122–137 | 120–130 |
+| 8 | 152 | 140–150 |
+| 10 | 183 | 160–190 |
+
+Round tables top out around 150–180 cm in homes. (App note: the layout guide draws rectangular tops only, so round sizes are context for briefs, not a layout option.)
+
+**Heights:**
+
+| Surface | Value |
+|---|---|
+| Dining table | 75–76 cm (range 71–78) [W][E][H][HB] |
+| Dining chair seat | 45–46 cm, about 30 cm below the tabletop [W][E] |
+| Kitchen counter / island (stools) | 90–91 cm [W] |
+| Bar-height table (stools) | 105–107 cm [W] |
+
+**Room around the table (background scale):**
+
+- Table edge to wall or furniture: 80–90 cm minimum, 100–120 cm comfortable [W][E][H][F].
+- Room needed: table plus about 180 cm in each direction (a 4-diner table wants a room of roughly 3.0 × 2.7 m; 6 diners 3.7 × 3.0 m; 8 diners 4.0 × 3.4 m) [W][F].
+- A rug under the table runs at least 60 cm past the edge on every side [W].
+
 ## 3. Place-setting structure
 
 - **Standard layout**: entree plate anchors the setting; drink at top right of the entree plate; napkin + utensils clustered to the right of the plate. Utensils always sit on top of the folded napkin.

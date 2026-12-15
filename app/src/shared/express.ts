@@ -258,6 +258,63 @@ export function expressMeal(id: string | undefined): ExpressMeal | undefined {
   return id ? EXPRESS_MEALS.find((m) => m.id === id) : undefined;
 }
 
+/** scene.express for a dish with no Express entry: the entree comes from the brief alone. */
+export const EXPRESS_ANY_DISH = "dish";
+
+/**
+ * Express works for any hero dish (Fernando, 2026-12-15): a dish in the Express set uses its own
+ * entry; any other dish gets the same layout, each diner's plated portion and the whole dish on a
+ * round serving tray to share, with no addition.
+ */
+export function genericExpressMeal(country: string, heroDish: string): ExpressMeal {
+  const dish = heroDish.trim() || "the meal";
+  return {
+    id: EXPRESS_ANY_DISH,
+    label: dish,
+    match: [],
+    country,
+    venue: "restaurant",
+    venueType: "casual-dining",
+    scenery: "",
+    entree: dish,
+    massClass: "heaped",
+    plate: `a plated portion of ${dish}`,
+    shared: { name: `${dish} on a round serving tray to share`, promptText: `${dish} on a round serving tray, the rest of the dish for the table to share`, diameterM: 0.38, style: "plain serving tray in the local style" },
+    addition: null,
+    cutlery: [],
+  };
+}
+
+/** The Express meal a scene stands for: its own entry, or the brief's dish when it has none. */
+export function resolveExpressMeal(id: string | undefined, country: string, heroDish: string): ExpressMeal | undefined {
+  if (!id) return undefined;
+  return expressMeal(id) ?? genericExpressMeal(country, heroDish);
+}
+
+/** The Express meal for a brief: the matching entry, else the generic one. */
+export function expressMealForBrief(country: string, heroDish: string): ExpressMeal {
+  return expressMealFor(country, heroDish) ?? genericExpressMeal(country, heroDish);
+}
+
+/**
+ * The places Express offers (Fernando, 2026-12-15: home, restaurant or on the go, limited). Each has
+ * a table the 137 x 97 cm layout reads as; kitchen islands, cafés and street counters don't.
+ */
+export const EXPRESS_PLACES: Record<Venue, Array<{ id: string; label: string }>> = {
+  home: [
+    { id: "dining-room", label: "Dining room" },
+    { id: "genz-apartment", label: "Gen Z apartment" },
+  ],
+  restaurant: [
+    { id: "casual-dining", label: "Sit-down" },
+    { id: "fast-casual", label: "Counter service" },
+  ],
+  "on-the-go": [
+    { id: "park", label: "Park" },
+    { id: "beach", label: "Beach or waterfront" },
+  ],
+};
+
 /** The Express meal the brief's hero dish names, if any. Vegetarian pizza is tried before pepperoni. */
 export function expressMealFor(country: string, heroDish: string): ExpressMeal | undefined {
   const dish = ` ${heroDish.toLowerCase()} `;

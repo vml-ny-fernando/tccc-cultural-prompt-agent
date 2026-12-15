@@ -3,7 +3,7 @@
 import { BELL_GLASS, MASS_HEIGHT, VESSELS, napkinDef, skuProxy, type ProxyDef } from "./registry";
 import { isLargeSku } from "./rules";
 import { FAMILY_SIZE, isFamily } from "./spec";
-import { EXPRESS_DINERS, expressMeal } from "./express";
+import { EXPRESS_DINERS, resolveExpressMeal } from "./express";
 import type { Layer, SceneSpec } from "./types";
 
 export type ItemKind =
@@ -259,7 +259,7 @@ export function isMultiServe(spec: SceneSpec): boolean {
  * single-serve drink, the shared vessel in front and at most one addition. Nothing else.
  */
 function expressItems(spec: SceneSpec): ItemSpec[] {
-  const meal = expressMeal(spec.scene.express);
+  const meal = resolveExpressMeal(spec.scene.express, spec.country, spec.heroDish);
   const mass = MASS_HEIGHT[spec.entree.prep.massClass];
   const plate = meal?.plate ?? `a plated portion of ${spec.entree.name}`;
   const items: ItemSpec[] = [];

@@ -499,11 +499,13 @@ export function storyFacts(spec: SceneSpec, bp: Blueprint): StoryFacts {
     filmSentence: filmSentence(spec, lighting),
     skuLightSentence: skuLightSentence(spec.sku, spec.sku.glass, lighting.warmth),
     lookSentence: lookSentence(lookById(spec.camera.look), drinks, depthById(spec.camera.depth)),
-    angleSentence: angleSentence(angleById(spec.camera.angle)),
-    backgroundPerspective: [backgroundPerspectiveSentence(angleById(spec.camera.angle)), turnedRoomSentence(bp)].filter(Boolean).join(" "),
+    angleSentence: express ? EXPRESS_ANGLE : angleSentence(angleById(spec.camera.angle)),
+    backgroundPerspective: express
+      ? [EXPRESS_BACKGROUND, turnedRoomSentence(bp)].filter(Boolean).join(" ")
+      : [backgroundPerspectiveSentence(angleById(spec.camera.angle)), turnedRoomSentence(bp)].filter(Boolean).join(" "),
     viewSentence: express ? expressViewSentence(bp) : cornerViewSentence(spec, bp),
     framingSentence: express
-      ? "A medium-tight table shot: the camera stands just off the table's near-right corner, about 40 cm above the tabletop and tilted 20 degrees down, so the three place settings, the shared vessel and the three bottles fill the frame, with only a thin band of dim, far-away room above the table. Leave room around each place for people to be added later, but show nobody now."
+      ? "A medium-tight table shot: the camera stands just off the table's near-right corner, about 40 cm above the tabletop and tilted 20 degrees down, so the three place settings, the shared vessel and the three bottles fill the frame, with only a thin band of soft, far-away background above the table. Leave room around each place for people to be added later, but show nobody now."
       : solo === "hands"
       ? "The camera looks across the table at one person's meal, low and close like the brand's meal photography: the food and the Coca-Cola products sit sharp in the frame, and PERSON_1's hand and forearm reach in from the right edge toward their drink, the rest of them out of frame."
       : solo
@@ -554,7 +556,8 @@ function filmSentence(spec: SceneSpec, lighting: LightingPreset): string {
   const place = t ? t.prompt.split(":")[0] : VENUE_PLACE[spec.scene.venue];
   const region = regionName(spec.region, spec.country);
   const where = [region, spec.countryLabel].filter(Boolean).join(", ");
-  const lens = lookById(spec.camera.look).hidden.focal_length_mm;
+  // Express shoots wider, from its fixed corner camera (28 mm full-frame equivalent).
+  const lens = spec.scene.express ? 28 : lookById(spec.camera.look).hidden.focal_length_mm;
   const light = lighting.condition ?? lighting.prompt.split(/[,.:]/)[0].toLowerCase();
   return (
     `Candid photodocumentary shot of ${food}, ${place}${where ? ` in ${where}` : ""}. ` +
@@ -828,9 +831,20 @@ export function productSwapPrompt(spec: SceneSpec, facts: StoryFacts): string {
     .join(" ");
 }
 
+/** Express's fixed camera (solver.ts EXPRESS_CAMERA), in words: low, close and wide, never a high overview. */
+const EXPRESS_ANGLE =
+  "The camera is low and close: about 40 cm above the tabletop, roughly a seated person's chest height, just off the table's near-right corner and tilted only 20 degrees down, on a 28 mm lens. It is never a standing or high overview: the tabletop fills the frame from the bottom edge to about two thirds of the way up, the near plate and bottle are large in the foreground, and the far edge of the table sits high in the frame with only a narrow band of background above it.";
+
+/**
+ * Express background (Fernando, 2026-12-15, after a Baghdad pizza test full of empty chairs and set
+ * tables): nothing behind the table competes with it, and no chair is drawn anywhere.
+ */
+const EXPRESS_BACKGROUND =
+  "Behind the table the background is far away (about 6 m) and soft: a plain wall, a window or the soft glow of the place, out of focus. No other tables, no chairs or benches anywhere in the picture (not even at this table: the diners are added later), no shelves of objects, no plants in the foreground. The background is seen through the same low camera, so its floor and wall lines recede toward the same vanishing points as the table.";
+
 /** Express: people are added afterwards, so the photograph has none, not even far behind. */
 const EXPRESS_PEOPLE_RULE =
-  "No people anywhere in the image: nobody at the table, no hands, fingers or arms, and no one in the background, not even as a blur. The room behind is dim, empty and far away (about 6 m back), with no other set tables or empty chairs close to this one.";
+  "No people anywhere in the image: nobody at the table, no hands, fingers or arms, and no one in the background, not even as a blur. No chairs, benches or other tables anywhere in the picture; the background is soft, empty and far away (about 6 m back).";
 
 /** Express (Fernando, 2026-12-15): three diners around a 137 x 97 cm table, one fixed camera. */
 export function expressLayout(bp: Blueprint): boolean {

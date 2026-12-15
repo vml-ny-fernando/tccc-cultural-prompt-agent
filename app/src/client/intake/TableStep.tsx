@@ -71,7 +71,7 @@ export function TableStep({
   const lighting = compose?.lighting;
   const [editOpen, setEditOpen] = useState(false);
 
-  // Express (Fernando, 2026-12-15): one fixed layout and camera, so no other angles and no re-arranging.
+  // Express (Fernando, 2026-12-15): one fixed camera, so no other angles; items still move and the frame still slides.
   const express = !!sel.scene?.express;
   const angleIds = express ? '' : (config.data?.angles.map((a) => a.id).join(',') ?? '');
   // The same table from every angle: the items stay put, only the camera moves.
@@ -83,7 +83,9 @@ export function TableStep({
   const rec = recommendAngle({ dish: brief.heroDish, prep: sel.prep, plating: sel.plating });
   const recAngle = rec && config.data?.angles.find((a) => a.id === rec.angle);
   const fallback = config.data ? { ...config.data.defaults, angle: recAngle ? recAngle.id : config.data.defaults.angle } : null;
-  const cam: Camera | null = sel.camera ?? fallback;
+  const picked0: Camera | null = sel.camera ?? fallback;
+  // Express always shoots from its own 20-degree camera, whatever angle was picked before.
+  const cam: Camera | null = express && picked0 ? { ...picked0, angle: 'diners-eye' } : picked0;
   const current = cam ? frames?.[cam.angle] : undefined;
   // The big drawing: the table from the selected angle (the layout itself when it's already seen from there).
   const shown = current?.ok ? current.blueprint : bp;
@@ -133,7 +135,7 @@ export function TableStep({
       {express ? (
         <p className={styles.lede}>
           Express layout: three places around a 137 by 97 cm table, the shared vessel in front, seen from just off the near-right corner at 20 degrees.
-          The layout and camera are fixed so the bottles keep their true size.
+          The camera height and angle are fixed so the bottles keep their true size. Use Re-arrange to move anything or to slide the frame.
         </p>
       ) : (
       <p className={styles.lede}>
@@ -145,12 +147,10 @@ export function TableStep({
       <div className={tableStyles.top}>
         <div className={`${styles.frame} ${tableStyles.frame}`}>
           {big ? <img className={styles.sketch} src={big} alt="Line drawing of the table from the selected camera angle" /> : <SkeletonBlock height="100%" />}
-          {!express && (
-            <button type="button" className={tableStyles.rearrange} onClick={() => setEditOpen(true)}>
-              <Move size={14} aria-hidden />
-              Re-arrange
-            </button>
-          )}
+          <button type="button" className={tableStyles.rearrange} onClick={() => setEditOpen(true)}>
+            <Move size={14} aria-hidden />
+            Re-arrange
+          </button>
         </div>
         {/* As tall as the drawing: the panel scrolls inside rather than stretching the row. */}
         <div className={tableStyles.barCell}>

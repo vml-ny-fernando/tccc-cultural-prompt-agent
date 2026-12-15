@@ -5,7 +5,7 @@ import { SKU_CATALOG, seatLikeSurface, withoutRoundTable } from "./registry";
 import { DEFAULT_POSE } from "./poses";
 import { glassRule, timeFromOccasion } from "./rules";
 import { venueType } from "./venues";
-import { expressFood, expressMeal } from "./express";
+import { EXPRESS_ANY_DISH, EXPRESS_PLACES, expressFood, resolveExpressMeal } from "./express";
 import type { AccentChoice, IntakeInput, Occasion, PlatingChoice, PrepChoice, SceneSpec, SidesChoice, SkuInfo, Surface } from "./types";
 
 /** Occasions that get an everyday dinner-size napkin; the rest get a luncheon napkin. */
@@ -198,10 +198,15 @@ export function buildSpec(brief: IntakeInput & { countryLabel?: string }, sel: S
  */
 function buildExpressSpec(brief: IntakeInput & { countryLabel?: string }, sel: Selections, sku: SkuInfo): SceneSpec {
   const scene = sel.scene!;
-  const meal = expressMeal(scene.express);
-  if (!meal) throw new Error(`unknown Express meal ${scene.express}`);
+  const meal = resolveExpressMeal(scene.express, brief.country, brief.heroDish)!;
   const food = expressFood(meal);
-  const place = venueType(meal.venue, scene.venueType ?? meal.venueType);
+  // The operator picks home, restaurant or on the go (EXPRESS_PLACES); the meal's own place is the default.
+  const venue = scene.venue;
+  const allowed = EXPRESS_PLACES[venue];
+  const typeId = allowed.some((t) => t.id === scene.venueType) ? scene.venueType! : venue === meal.venue ? meal.venueType : allowed[0]!.id;
+  const place = venueType(venue, typeId);
+  const scenery = venue === meal.venue && typeId === meal.venueType ? meal.scenery : "";
+  const outdoor = venue === "on-the-go";
   return {
     specVersion: "0.2",
     operatingUnit: brief.operatingUnit,
@@ -209,21 +214,21 @@ function buildExpressSpec(brief: IntakeInput & { countryLabel?: string }, sel: S
     countryLabel: brief.countryLabel ?? brief.country,
     region: brief.region ?? "",
     occasion: brief.occasion,
-    heroDish: meal.label,
+    heroDish: meal.id === EXPRESS_ANY_DISH ? brief.heroDish : meal.label,
     scene: {
-      setting: "indoor",
-      venue: meal.venue,
+      setting: outdoor ? "outdoor" : "indoor",
+      venue,
       party: "3",
       time: scene.time ?? "evening",
-      surface: "restaurant-table",
-      surfaceText: "a plain rectangular table, about 137 by 97 cm",
+      surface: outdoor ? "picnic-table" : "restaurant-table",
+      surfaceText: outdoor ? "a plain rectangular outdoor table, about 137 by 97 cm" : "a plain rectangular table, about 137 by 97 cm",
       venueType: place?.id,
-      environmentNote: scene.environmentNote?.trim() || meal.scenery,
+      environmentNote: scene.environmentNote?.trim() || scenery || undefined,
       express: meal.id,
     },
     camera: { look: sel.camera?.look ?? "close-hero", angle: "diners-eye" },
     sku: { ...sku, glass: false },
-    entree: { name: meal.label, prep: food.prep, plating: food.plating },
+    entree: { name: meal.id === EXPRESS_ANY_DISH ? brief.heroDish : meal.label, prep: food.prep, plating: food.plating },
     accompaniments: food.sides.accompaniments,
     napkinSet: null,
     accent: null,

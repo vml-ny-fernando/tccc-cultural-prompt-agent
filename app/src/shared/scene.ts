@@ -271,6 +271,7 @@ function expressItems(spec: SceneSpec): ItemSpec[] {
     proxyKey: "plate",
     def: VESSELS.plate,
     extraHeight: Math.min(mass, 0.06),
+    style: meal?.plateStyle ?? "plain white ceramic",
   });
   items.push({ label: "SKU", kind: "sku", layer: L1, name: spec.sku.displayName, proxyKey: `sku:${spec.sku.id}`, def: skuProxy(spec.sku), extraHeight: 0 });
   const radius = (meal?.shared.diameterM ?? 0.41) / 2;
@@ -290,7 +291,7 @@ function expressItems(spec: SceneSpec): ItemSpec[] {
   }
   const whose = ["", "", "the diner on the far long side", "the diner at the left end"];
   for (let k = 2; k <= EXPRESS_DINERS; k++) {
-    items.push({ label: `MAIN_${k}`, kind: "partner-main", layer: L3, name: `${plate}, on ${whose[k]}'s entree plate, matching MAIN`, proxyKey: "plate", def: VESSELS.plate, extraHeight: Math.min(mass, 0.06), sameAs: "MAIN" });
+    items.push({ label: `MAIN_${k}`, kind: "partner-main", layer: L3, name: `${plate}, on ${whose[k]}'s entree plate, matching MAIN`, proxyKey: "plate", def: VESSELS.plate, extraHeight: Math.min(mass, 0.06), style: meal?.plateStyle ?? "plain white ceramic", sameAs: "MAIN" });
     items.push({ label: `SKU_${k}`, kind: "partner-sku", layer: L3, name: `${spec.sku.displayName} (${whose[k]}'s)`, proxyKey: `sku:${spec.sku.id}`, def: skuProxy(spec.sku), extraHeight: 0, sameAs: "SKU" });
   }
   return items;

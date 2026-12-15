@@ -56,7 +56,7 @@ export const ARCHETYPE_INFO: Record<Archetype, { name: string; idea: string }> =
   "seated-across": { name: "Over the Shoulder", idea: "two people face each other across the table, seen over the near person's shoulder" },
   "seated-solo": { name: "One at the Table", idea: "one person at the table, mid-meal: across from the camera, or only their hands" },
   "family-spread": { name: "Family Style", idea: "the whole dish in the middle of the table for about four to share, loose plates and a drink for each person around it" },
-  "express-3": { name: "Express", idea: "three diners around a 137 by 97 cm table, one at the far long side and one at each end, the shared vessel in front, seen from just off the near-right corner" },
+  "express-3": { name: "Express", idea: "three diners around a 137 by 85 cm table, one at the far long side and one at each end, the shared vessel in front, seen from just off the near-right corner" },
 };
 
 export interface LayoutOption {
@@ -2471,8 +2471,10 @@ function solveFamily(spec: SceneSpec, items: ItemSpec[]): LayoutOption | string 
 export const EXPRESS_SPOTS: Record<string, { x: number; d: number }> = {
   MAIN: { x: 0.525, d: 0.38 },
   SKU: { x: 0.355, d: 0.478 },
-  MAIN_2: { x: 0.335, d: 0.793 },
-  SKU_2: { x: 0.13, d: 0.703 },
+  // The far place moved 9 cm in when the table went from 97 to 85 cm deep (Fernando, 2026-12-15).
+  // Slid left so the hero bottle (SKU) never stands in front of it from the camera (Fernando, 2026-12-15).
+  MAIN_2: { x: 0.12, d: 0.703 },
+  SKU_2: { x: -0.08, d: 0.613 },
   MAIN_3: { x: -0.461, d: 0.485 },
   SKU_3: { x: -0.372, d: 0.28 },
   SHARED_HERO: { x: 0.115, d: 0.311 },
@@ -2482,12 +2484,13 @@ export const EXPRESS_SPOTS: Record<string, { x: number; d: number }> = {
 
 /**
  * The proxy's camera: just off the table's near-right corner, 40 cm above the tabletop, 20 degrees
- * down, aimed at a tabletop point 55 cm in and 16.5 cm right of centre. The proxy used 28 mm on a
+ * down, turned 30 degrees, 1.1 m from a tabletop point 60 cm in and 10 cm right of centre: framed so the
+ * three places fill the frame with little empty table in front (Fernando, 2026-12-15: tighter, table less deep). The proxy used 28 mm on a
  * 36 mm-wide 16:9 frame (65.5 degrees across); the app's 24 mm-tall sensor matches that at 33 mm.
  */
 export const EXPRESS_CAMERA: CameraParams = (() => {
   const focal = 33;
-  return { focalLengthMm: focal, fovDeg: fovFromFocal(focal), pitchDeg: 20, aspect: ASPECT, position: [0.5767, 0.4, 0.469], target: [0.165, 0, -0.55] };
+  return { focalLengthMm: focal, fovDeg: fovFromFocal(focal), pitchDeg: 20, aspect: ASPECT, position: [0.6168, 0.3762, 0.2952], target: [0.1, 0, -0.6] };
 })();
 
 function solveExpress(spec: SceneSpec, items: ItemSpec[]): LayoutOption | string {

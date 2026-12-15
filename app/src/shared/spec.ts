@@ -221,7 +221,7 @@ function buildExpressSpec(brief: IntakeInput & { countryLabel?: string }, sel: S
       party: "3",
       time: scene.time ?? "evening",
       surface: outdoor ? "picnic-table" : "restaurant-table",
-      surfaceText: outdoor ? "a plain rectangular outdoor table, about 137 by 97 cm" : "a plain rectangular table, about 137 by 97 cm",
+      surfaceText: outdoor ? "a plain rectangular outdoor table, about 137 by 85 cm" : "a plain rectangular table, about 137 by 85 cm",
       venueType: place?.id,
       environmentNote: scene.environmentNote?.trim() || scenery || undefined,
       express: meal.id,

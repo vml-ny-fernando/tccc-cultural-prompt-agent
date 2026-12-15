@@ -134,7 +134,7 @@ export function TableStep({
       <h1>Tablescape &amp; Camera</h1>
       {express ? (
         <p className={styles.lede}>
-          Express layout: three places around a 137 by 97 cm table, the shared vessel in front, seen from just off the near-right corner at 20 degrees.
+          Express layout: three places around a 137 by 85 cm table, the shared vessel in front, seen from just off the near-right corner at 20 degrees.
           The camera height and angle are fixed so the bottles keep their true size. Use Re-arrange to move anything or to slide the frame.
         </p>
       ) : (

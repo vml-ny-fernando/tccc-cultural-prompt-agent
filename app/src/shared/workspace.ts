@@ -8,9 +8,9 @@ import { compositionSegments, type ImageCheck, type Story, type StoryFacts } fro
 import { turnaroundPrompt } from './turnaround.ts';
 import type { SceneSpec } from './types.ts';
 
-/** Nano Banana Pro (GEMINI_IMAGE_PRO). */
+/** Nano Banana 3 by default (GEMINI_IMAGE_PRO; set it back to gemini-3-pro-image for Nano Banana Pro). */
 export const WORKSPACE_MODEL = 'pro' as const;
-export const WORKSPACE_MODEL_LABEL = 'Nano Banana Pro';
+export const WORKSPACE_MODEL_LABEL = 'Nano Banana 3';
 export const WORKSPACE_IMAGE_SIZES = ['1K', '2K', '4K'] as const;
 /** The aspect ratios Nano Banana Pro offers on the Gemini API. */
 export const WORKSPACE_ASPECT_RATIOS = ['1:1', '2:3', '3:2', '3:4', '4:3', '4:5', '5:4', '9:16', '16:9', '21:9'] as const;

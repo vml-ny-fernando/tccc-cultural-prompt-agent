@@ -17,8 +17,11 @@ export const env = {
   geminiTextPro: process.env['GEMINI_TEXT_PRO'] || 'gemini-3.1-pro-preview',
   /** Sketch and turnarounds (Nano Banana 2). */
   geminiImageFast: process.env['GEMINI_IMAGE_FAST'] || 'gemini-3.1-flash-image',
-  /** Final scene and workspace (Nano Banana Pro). */
-  geminiImagePro: process.env['GEMINI_IMAGE_PRO'] || 'gemini-3-pro-image',
+  /** Final scene and workspace. Nano Banana 3 (2026-12-16): the Weave A/B test showed it, at high
+   * thinking, turns the same proxy + bottle photo into a real photo where Nano Banana Pro did not. */
+  geminiImagePro: process.env['GEMINI_IMAGE_PRO'] || 'gemini-nano-banana-3',
+  /** Thinking level for image models that take one (Nano Banana 3): minimal | medium | high; "off" sends none. */
+  geminiImageThinking: process.env['GEMINI_IMAGE_THINKING'] || 'high',
 
   get supabaseUrl() {
     return required('SUPABASE_URL');

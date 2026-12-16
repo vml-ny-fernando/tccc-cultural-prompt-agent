@@ -72,7 +72,7 @@ One Node process (Koa + tRPC) serves the API and the built React app.
 | Piece | Service |
 |---|---|
 | Text agents (options, story, validation, image check, learning) | Gemini API: a fast model for option steps, a pro model for the rest |
-| Images (sketch, turnarounds, scene, workspace) | Gemini API: Nano Banana 2 (`gemini-3.1-flash-image`) and Nano Banana Pro (`gemini-3-pro-image`) |
+| Images (sketch, turnarounds, scene, workspace) | Gemini API: Nano Banana 2 (`gemini-3.1-flash-image`) and Nano Banana 3 (`gemini-nano-banana-3`, high thinking via `GEMINI_IMAGE_THINKING`) |
 | Sign-in | Supabase Auth, magic link only, invite-only (no sign-ups, no passwords) |
 | Database | Supabase Postgres: `profiles`, `generations`, `documents` (`supabase/schema.sql`) |
 | Generated and uploaded images | Supabase Storage, private bucket `scene-composer`, served via `/media/...` to signed-in users only |
@@ -97,7 +97,7 @@ live only in the host's secret store (Heroku's Config Vars) or a local `.env.loc
 | `SUPABASE_BUCKET` | no | Storage bucket, default `scene-composer` |
 | `DEFAULT_SCENE_LIMIT` / `DEFAULT_IMAGE_LIMIT` | no | A new person's monthly limits, default 50 scenes / 300 other images |
 | `GEMINI_TEXT_FAST` / `GEMINI_TEXT_PRO` | no | Text model IDs, default `gemini-3-flash-preview` / `gemini-3.1-pro-preview` |
-| `GEMINI_IMAGE_FAST` / `GEMINI_IMAGE_PRO` | no | Image model IDs, default `gemini-3.1-flash-image` / `gemini-3-pro-image` |
+| `GEMINI_IMAGE_FAST` / `GEMINI_IMAGE_PRO` | no | Image model IDs, default `gemini-3.1-flash-image` / `gemini-nano-banana-3` (set `gemini-3-pro-image` to go back to Nano Banana Pro); `GEMINI_IMAGE_THINKING` = minimal, medium, high (default) or off |
 
 ## One-time setup
 

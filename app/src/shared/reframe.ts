@@ -5,7 +5,7 @@
 // something in front of the Coca-Cola product, is offered with what to fix.
 
 import { Projector, screenBox, silhouette, type ScreenBox } from "./camera";
-import { extraHeight, IN_FRAME_MIN, primitiveDef } from "./layoutEdit";
+import { baseArchetype, extraHeight, IN_FRAME_MIN, primitiveDef } from "./layoutEdit";
 import { angleById, lookById } from "./rules";
 import { blocking, checkRules, fitCamera, radiusOf, REAR_MARGIN, type Placed } from "./solver";
 import layoutPreferences from "../../rules/layout-preferences.json";
@@ -173,7 +173,7 @@ function reframeRaw(spec: SceneSpec, bp: Blueprint, angleId: string): Reframe {
   // Two place settings around a corner (and seated people) are seen down the corner's diagonal, which
   // the one-diner framing rules don't cover: the camera orbits its own aim point to the new pitch instead.
   // Family style has other people's drinks (partner roles) but a straight-on camera: it reframes like one diner, framing the whole spread.
-  const family = bp.layout_meta.archetype === "Family Style";
+  const family = baseArchetype(bp) === "Family Style";
   const yawed = Math.abs(bp.camera.position[0] - bp.camera.target[0]) > 1e-3 || bp.primitives.some((p) => (!family && p.role.startsWith("partner-")) || p.role === "person");
   if (yawed) return orbit(bp, angle.hidden.pitch_deg, sameAngle);
   const names = new Map(bp.primitives.map((p) => [p.id, p.component_name]));

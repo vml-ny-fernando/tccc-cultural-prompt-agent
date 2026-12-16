@@ -148,14 +148,30 @@ export interface GeneratedImage {
   mimeType: string;
 }
 
+/** Image models that reason before drawing (Nano Banana 3) take a thinking level. */
+function imageThinking(model: string): { thinkingConfig: { thinkingLevel: string } } | Record<string, never> {
+  const level = env.geminiImageThinking.toLowerCase();
+  return /nano-banana-3/.test(model) && level !== 'off' ? { thinkingConfig: { thinkingLevel: level } } : {};
+}
+
 async function generateOneImage(model: string, task: ImageTask, refs: Array<{ mimeType: string; data: string }>): Promise<GeneratedImage> {
-  const data = await generate(model, {
+  const body = (thinking: object) => ({
     contents: [{ role: 'user', parts: [{ text: task.prompt }, ...refs.map((inlineData) => ({ inlineData }))] }],
     generationConfig: {
       responseModalities: ['IMAGE'],
       imageConfig: { aspectRatio: task.aspectRatio, imageSize: task.imageSize },
+      ...thinking,
     },
   });
+  const thinking = imageThinking(model);
+  let data: GenerateResponse;
+  try {
+    data = await generate(model, body(thinking));
+  } catch (err) {
+    // An API that rejects the thinking field still draws without it.
+    if (!('thinkingConfig' in thinking) || !(err instanceof GeminiError) || !/thinking/i.test(err.message)) throw err;
+    data = await generate(model, body({}));
+  }
   const candidate = data.candidates?.[0];
   const image = (candidate?.content?.parts ?? []).find((p) => p.inlineData && !p.thought)?.inlineData;
   if (!image) throw new GeminiError(`Gemini returned no image${candidate?.finishReason ? ` (${candidate.finishReason})` : ''}. Generate again.`);

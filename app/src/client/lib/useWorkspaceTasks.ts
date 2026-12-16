@@ -5,7 +5,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import type { ProductRefs } from '../../shared/workspace.ts';
+import { WORKSPACE_MODEL_LABEL, type ProductRefs } from '../../shared/workspace.ts';
 import { trpc } from '../trpc.ts';
 import { recordDuration } from './progress.ts';
 
@@ -108,7 +108,7 @@ export function useWorkspaceTasks() {
         }
         onProgress(snap.progress);
         if (Date.now() - started > POLL_TIMEOUT_MS) {
-          throw new Error('Nano Banana Pro took longer than 6 minutes. Generate again.');
+          throw new Error(`${WORKSPACE_MODEL_LABEL} took longer than 6 minutes. Generate again.`);
         }
       }
     },

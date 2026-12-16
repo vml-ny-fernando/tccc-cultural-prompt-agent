@@ -15,6 +15,7 @@ import {
   previewStale,
   sceneReferences,
   segmentText,
+  WORKSPACE_MODEL_LABEL,
   type WorkspaceState,
   type WsSegment,
 } from '../../shared/workspace.ts';
@@ -231,7 +232,7 @@ export function SegmentNode({
             <span className={styles.statusLine}>Your image goes to the scene as-is.</span>
           ) : busy ? (
             progress ? (
-              <ProgressBar size="sm" label="Generating with Nano Banana Pro" progress={progress} />
+              <ProgressBar size="sm" label={`Generating with ${WORKSPACE_MODEL_LABEL}`} progress={progress} />
             ) : (
               <span className={styles.statusLine} role="status" aria-live="polite">
                 Waiting to start
@@ -239,7 +240,7 @@ export function SegmentNode({
             )
           ) : (
             <Button size="sm" variant={preview ? 'default' : 'primary'} icon={<Sparkles size={14} aria-hidden />} disabled={forbidden} onPress={onPreview}>
-              {preview ? 'Preview again' : guide ? 'Generate from your image' : 'Preview with Nano Banana Pro'}
+              {preview ? 'Preview again' : guide ? 'Generate from your image' : `Preview with ${WORKSPACE_MODEL_LABEL}`}
             </Button>
           )}
 

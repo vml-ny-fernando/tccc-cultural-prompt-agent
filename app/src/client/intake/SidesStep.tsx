@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 
 import type { Decision, SidesChoice } from '../../shared/types.ts';
 import type { Selections } from '../../shared/spec.ts';
@@ -59,6 +59,9 @@ export function SidesStep({
     if (decision?.status === 'resolved' && !selected) onPick(decision.options[0]!.value);
   }, [decision, selected, onPick]);
 
+  // "No sides" is always offered (Fernando, 2026-12-16).
+  const shown = useMemo(() => withNoSides(decision), [decision]);
+
   return (
     <DecisionStep<SidesChoice>
       title="Sides &amp; Accompaniments"
@@ -73,7 +76,7 @@ export function SidesStep({
       agentError={task.agentError}
       trpcError={task.trpcError}
       workingLabel="Pulling together some side dishes, condiments and accompaniments to go with your main dish."
-      decision={decision}
+      decision={shown}
       selected={selected}
       isSame={(a, b) => a.label === b.label}
       renderOption={(v) => ({
@@ -92,4 +95,25 @@ export function SidesStep({
       customExample={'Describe what you would like to see, e.g. swap one side for a simple green salad'}
     />
   );
+}
+
+/**
+ * The agent's options plus a last "No sides" card: just the main dish and the drink. It keeps the
+ * suggested option's cutlery, since the main still needs it. A dish served one way here (a
+ * resolved decision) still shows both cards, so the operator can leave the sides off.
+ */
+function withNoSides(decision: Decision<SidesChoice> | null): Decision<SidesChoice> | null {
+  if (!decision || decision.options.some((o) => o.id === 'none' || o.value.accompaniments.length === 0)) return decision;
+  const first = decision.options[0]?.value;
+  const none: SidesChoice = {
+    label: 'No sides',
+    detail: 'Just the main dish and the drink, nothing else on the table.',
+    accompaniments: [],
+    ...(first?.cutlery ? { cutlery: first.cutlery } : {}),
+  };
+  return {
+    ...decision,
+    status: 'choose',
+    options: [...decision.options, { id: 'none', suggested: false, rationale: 'Leaves every side, sauce and bread off the table.', value: none }],
+  };
 }

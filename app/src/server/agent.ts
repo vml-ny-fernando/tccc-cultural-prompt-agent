@@ -205,7 +205,7 @@ function briefText(b: Brief, sel: Selections = {}): string {
     );
   if (sel.sides)
     lines.push(
-      `Chosen sides: ${sel.sides.accompaniments.map((a) => `${a.name} (${a.role}, ${a.vessel}${a.vesselStyle ? `, ${a.vesselStyle}` : ''})`).join('; ') || 'none'}`
+      `Chosen sides: ${sel.sides.accompaniments.map((a) => `${a.name} (${a.role}, ${a.vessel}${a.vesselStyle ? `, ${a.vesselStyle}` : ''})`).join('; ') || 'none (the operator chose No sides: just the main dish and the drink)'}`
     );
   if (sel.scene) {
     const scene = limitScene(sel.scene);

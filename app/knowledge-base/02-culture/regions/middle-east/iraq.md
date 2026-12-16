@@ -1848,7 +1848,9 @@ the image model resizes or repeats. The app reads the same meals from
   one 250 mL glass Coca-Cola bottle at each place, the bottle at the
   plate's upper right, one shared vessel in front, nothing else on the
   table. No sauces, dips or pickles. Nobody in the picture."
-- Table and seating: a plain rectangular table about 137 by 97 cm. One
+- Table and seating: a plain rectangular table about 140 by 90 cm, the
+  four-diner size in tableware-composition-reference.md §2b and the
+  narrowest that holds a shared dish in the middle (90 cm). One
   diner on the far long side, one at each end (the right-end diner sits
   perpendicular to the others and is the hero, nearest the camera). Nobody
   at a corner, no empty chairs.
@@ -1862,23 +1864,35 @@ the image model resizes or repeats. The app reads the same meals from
   tight on the tabletop. The room is dim, empty and about 6 m back, so
   people can be added afterwards.
 - Time: night or no readable time of day.
+- Light (Fernando, 2026-12-15): bright, soft and even across the whole
+  table, never dramatic or moody; no bottle ever sits in shadow, and the
+  hero bottle in front is fully lit and unblocked.
+- Plates: white, never dark grey. White enamel with a thin dark-blue rim
+  line at the traditional places (falafel, kass, kebab, mashawi, mandi,
+  masgouf, quzi); plain white ceramic elsewhere. The shared vessel is
+  clearly bigger than the 28 cm plates (pizza: a 36 cm pie on a 40 cm metal
+  tray).
+- Realism: a real photograph, never a render: food with natural
+  imperfections, materials with their own texture, nothing plastic. The
+  background must read as that kind of place in Baghdad, never a generic
+  Western bistro, and holds no chairs or other tables.
 
 | Meal | Diners | Scenery | Entree (each diner's plate) | Shared vessel | One addition |
 |---|---|---|---|---|---|
-| Pepperoni pizza | 3 | casual Baghdad pizzeria-café at night | one slice of the beef-pepperoni pizza | the pizza on a round wooden board, about 34 cm | none |
-| Vegetarian pizza | 3 | casual Baghdad pizzeria-café at night | one slice of the vegetarian pizza | the pizza on a round wooden board, about 34 cm | none |
-| Pasta | 3 | casual Baghdad café-restaurant at night | a twisted nest of creamy chicken fettuccine | wide serving bowl of creamy chicken fettuccine, about 30 cm | none |
+| Pepperoni pizza | 3 | casual Baghdad pizzeria at night | one real slice cut from that same pizza, its tip drooping slightly, cheese pulled and torn at the cut edges, the blistered crust edge facing out | the pizza on a round metal pizza tray, about 40 cm | none |
+| Vegetarian pizza | 3 | casual Baghdad pizzeria at night | one real slice cut from that same pizza, its tip drooping slightly, cheese pulled and torn at the cut edges, the blistered crust edge facing out | the pizza on a round metal pizza tray, about 40 cm | none |
+| Pasta | 3 | casual Baghdad café-restaurant at night | a twisted nest of creamy chicken fettuccine | wide serving bowl of creamy chicken fettuccine, about 36 cm | none |
 | Fried chicken | 3 | Baghdad burger, broast and fried-chicken shop at night | two pieces of golden broast chicken | round steel tray of broast chicken and fries, about 40 cm | basket of samoon bread |
-| Burger | 3 | Baghdad burger, broast and fried-chicken shop at night | one double beef burger, about half the bottle's height | basket of fries to share, about 26 cm | none |
-| Falafel | 3 | Baghdad falafel and kass sandwich counter at night | one falafel samoon sandwich, the bread about the length of the bottle | round steel tray of extra falafel and fried aubergine, about 34 cm | none |
+| Burger | 3 | Baghdad burger, broast and fried-chicken shop at night | one double beef burger, about half the bottle's height | basket of fries to share, about 36 cm | none |
+| Falafel | 3 | Baghdad falafel and kass sandwich counter at night | one falafel samoon sandwich, the bread about the length of the bottle | round steel tray of extra falafel and fried aubergine, about 38 cm | none |
 | Mashawi | 3 | Baghdad kebab and tikka grill restaurant at night | a piece of flatbread with a lamb kebab log and a few tikka pieces | round steel mashawi tray, about 41 cm | basket of tannour flatbread |
 | Quzi | 3 | Baghdad apartment family dining room at night | a serving of yellow rice with raisins and nuts and a piece of roast lamb on top | round steel quzi platter, about 42 cm | basket of flatbread |
 | Mandi | 3 | Baghdad mandi house at night | a serving of orange-gold mandi rice with a piece of roast chicken on top | round steel mandi tray, about 41 cm | basket of flatbread |
 | Masgouf | 3 | masgouf restaurant on the Tigris in Baghdad at night | a piece of flatbread with flakes of grilled carp | large steel masgouf tray, about 45 cm | basket of tannour flatbread |
-| Meat kass | 3 | Baghdad falafel and kass sandwich counter at night | one meat kass samoon sandwich, the bread about the length of the bottle | basket of fries to share, about 26 cm | none |
+| Meat kass | 3 | Baghdad falafel and kass sandwich counter at night | one meat kass samoon sandwich, the bread about the length of the bottle | basket of fries to share, about 36 cm | none |
 | Kebab | 3 | Baghdad kebab and tikka grill restaurant at night | one lamb kebab on a piece of flatbread with a grilled tomato | round steel kebab tray, about 41 cm | basket of tannour flatbread |
-| Rizo | 3 | Baghdad burger, broast and fried-chicken shop at night | a serving of rizo: yellow rice topped with crispy chicken and sauce zigzags | basket of crispy chicken pieces to share, about 26 cm | none |
-| Zinger sandwich | 3 | Baghdad burger, broast and fried-chicken shop at night | one zinger sandwich, about half the bottle's height | basket of fries to share, about 26 cm | none |
+| Rizo | 3 | Baghdad burger, broast and fried-chicken shop at night | a serving of rizo: yellow rice topped with crispy chicken and sauce zigzags | basket of crispy chicken pieces to share, about 36 cm | none |
+| Zinger sandwich | 3 | Baghdad burger, broast and fried-chicken shop at night | one zinger sandwich, about half the bottle's height | basket of fries to share, about 36 cm | none |
 
 ## SOURCES CONSULTED
 

@@ -2,7 +2,7 @@ import { ArrowRight } from 'lucide-react';
 import { useEffect } from 'react';
 
 import type { RuleEffects } from '../../api.ts';
-import { SCENE_LIMITS, limitScene, type Selections } from '../../shared/spec.ts';
+import { SCENE_LIMITS, limitScene, skuById, type Selections } from '../../shared/spec.ts';
 import type { Decision, SceneSpec, SurfaceChoice } from '../../shared/types.ts';
 import { Alert } from '../ui/Alert.tsx';
 import { Button } from '../ui/Button.tsx';
@@ -12,7 +12,9 @@ import { Switch } from '../ui/Switch.tsx';
 import { TextArea } from '../ui/TextArea.tsx';
 import { DEFAULT_POSE, POSES, poseById } from '../../shared/poses.ts';
 import { VENUE_TYPES, venueType } from '../../shared/venues.ts';
-import { expressFood, expressMeal, expressMealFor, expressMealsFor, type ExpressMeal } from '../../shared/express.ts';
+import { EXPRESS_PLACES, expressFood, expressMealForBrief } from '../../shared/express.ts';
+import { isLargeSku } from '../../shared/rules.ts';
+import { SquareToggle } from '../ui/SquareToggle.tsx';
 import { TIME_LABELS, type Brief } from './types.ts';
 import noteStyles from './DecisionStep.module.css';
 import styles from './SceneStep.module.css';
@@ -127,59 +129,70 @@ export function SceneStep({
 
   const solo = scene.party === '1';
 
-  // Express: the meal fixes the place, the table, the party of three and the food.
-  const expressMeals = canExpress ? expressMealsFor(brief.country) : [];
-  const meal = expressMeal(scene.express);
-  const expressScene = (m: ExpressMeal): Scene => ({
-    setting: 'indoor',
-    venue: m.venue,
-    venueType: m.venueType,
-    party: '3',
-    time: scene.time ?? 'evening',
-    ...(scene.environmentNote ? { environmentNote: scene.environmentNote } : {}),
-    express: m.id,
-  });
+  // Express (Fernando, 2026-12-15): the dish from Getting Started, three diners and a fixed table and
+  // camera; the operator still picks home, restaurant or on the go from a short list of places.
+  const sku = skuById(brief.skuId);
+  const singleServe = !!sku && !isLargeSku(sku);
+  const expressOn = !!scene.express;
+  const briefMeal = expressMealForBrief(brief.country, brief.heroDish);
+  const expressScene = (patch: Partial<Scene> = {}): Scene => {
+    const venue = patch.venue ?? (expressOn ? scene.venue : briefMeal.venue);
+    const places = EXPRESS_PLACES[venue];
+    const wanted = patch.venueType ?? (expressOn && venue === scene.venue ? scene.venueType : venue === briefMeal.venue ? briefMeal.venueType : undefined);
+    return {
+      setting: venue === 'on-the-go' ? 'outdoor' : 'indoor',
+      venue,
+      venueType: places.some((t) => t.id === wanted) ? wanted : places[0]!.id,
+      party: '3',
+      time: patch.time ?? scene.time ?? 'evening',
+      ...(scene.environmentNote ? { environmentNote: scene.environmentNote } : {}),
+      express: briefMeal.id,
+    };
+  };
   const turnExpress = (on: boolean) => {
     if (!onExpress) return;
-    if (on) {
-      const m = expressMealFor(brief.country, brief.heroDish) ?? expressMeals[0];
-      if (m) onExpress(expressScene(m), expressFood(m));
-    } else {
-      onExpress({ setting: 'indoor', venue: 'home', party: '1', ...(scene.time ? { time: scene.time } : {}) }, null);
-    }
+    if (on) onExpress(expressScene(), expressFood(briefMeal));
+    else onExpress({ setting: 'indoor', venue: 'home', party: '1', ...(scene.time ? { time: scene.time } : {}) }, null);
   };
   const expressSwitch = canExpress && onExpress && (
     <div className={styles.field}>
       <span className={styles.fieldLabel}>Express</span>
-      <Switch isSelected={!!meal} onChange={(on) => expressMeals.length && turnExpress(on)}>
-        {meal ? 'On: fast-track composition for three' : 'Off'}
-      </Switch>
+      <SquareToggle label="Express" isOn={expressOn} disabled={!singleServe && !expressOn} onChange={turnExpress} />
       <div className={styles.hint}>
-        {expressMeals.length
-          ? 'Admins only. A fixed three-diner table, one shared vessel and at most one addition, framed tight at 20 degrees with a true-size bottle. Skips Preparation, Plating and Sides.'
-          : 'Admins only. Express meals exist for Iraq so far.'}
+        {singleServe
+          ? 'Admins only. Three diners around a fixed table, one shared vessel, framed tight at 20 degrees with a true-size bottle for each diner. Skips Preparation, Plating and Sides.'
+          : 'Admins only. Express gives each diner their own bottle, so it needs a single-serve product (pick one on Getting Started).'}
       </div>
     </div>
   );
 
-  if (meal) {
+  if (expressOn) {
+    const places = EXPRESS_PLACES[scene.venue];
     return (
       <section>
         <h1>Time &amp; Place</h1>
-        <p>Express: pick the meal. The table, the camera and everything on it are set from it.</p>
+        <p>
+          Express: {briefMeal.label} for three. Pick where it happens; the table, the camera and everything on it are set for you.
+        </p>
         {expressSwitch}
         <div className={styles.field}>
-          <Select
-            label="Meal"
-            value={meal.id}
-            onChange={(id) => {
-              const m = expressMeal(id);
-              if (m && onExpress) onExpress(expressScene(m), expressFood(m));
-            }}
-            options={expressMeals.map((m) => ({ id: m.id, label: m.label }))}
+          <SegmentedControl
+            label="Venue"
+            value={scene.venue}
+            onChange={(v) => onExpress?.(expressScene({ venue: v as Scene['venue'] }), expressFood(briefMeal))}
+            options={VENUE_OPTIONS}
+          />
+        </div>
+        <div className={styles.field}>
+          <SegmentedControl
+            label="Kind of place"
+            value={scene.venueType ?? places[0]!.id}
+            onChange={(v) => onExpress?.(expressScene({ venueType: v }), expressFood(briefMeal))}
+            options={places.map((t) => ({ value: t.id, label: t.label }))}
           />
           <div className={styles.hint}>
-            Three diners. Entree: {meal.plate}. Shared vessel: {meal.shared.name}. Addition: {meal.addition?.name ?? 'none'}. No sauces or dips.
+            On the table: each diner&rsquo;s {briefMeal.plate.replace(/^an? /, '')}, {briefMeal.shared.name}
+            {briefMeal.addition ? ` and ${briefMeal.addition.name}` : ''}, and one bottle per diner. No sauces or dips.
           </div>
         </div>
         <div className={styles.placeRow}>
@@ -187,10 +200,10 @@ export function SceneStep({
             label="Scenery (optional)"
             value={scene.environmentNote ?? ''}
             onChange={(v) => onPlace({ environmentNote: v })}
-            placeholder={meal.scenery}
+            placeholder={briefMeal.scenery || ENVIRONMENT_EXAMPLES[scene.venue]}
             rows={2}
           />
-          <div className={styles.hint}>Leave empty for the meal&rsquo;s usual place. The background stays dim, far back and empty of people.</div>
+          <div className={styles.hint}>The background stays soft, far back and empty of people.</div>
         </div>
         <div className={styles.field}>
           <label className={styles.fieldLabel}>Time of day</label>

@@ -464,7 +464,7 @@ export function storyFacts(spec: SceneSpec, bp: Blueprint): StoryFacts {
   const family = familyLayout(bp);
   const express = expressLayout(bp);
   const serving = express
-    ? `Each of the three diners has their own ${spec.sku.displayName}, served as is, no glass, standing at the upper right of their own plate as they sit (SKU at the right-end diner's plate, SKU_2 at the far diner's, SKU_3 at the left-end diner's). The three bottles are identical and the same real size; none stands in front of a plate or in the middle of the table.`
+    ? `Each of the three diners has their own ${spec.sku.displayName}, served as is, no glass, standing at the upper right of their own plate as they sit (SKU at the right-end diner's plate, SKU_2 at the far diner's, SKU_3 at the left-end diner's). The three bottles are identical and the same real size; none stands in front of a plate or in the middle of the table. The hero bottle (SKU) is the clearest thing in the picture: nothing stands in front of it or behind it to hide it, its whole label faces the camera, brightly lit and sharp.`
     : family
     ? isLargeSku(spec.sku)
       ? `A ${spec.sku.displayName} stands in the foreground as the one shared bottle for the table, fully visible with nothing in front of it, its label to the camera${spec.sku.glass ? ", with branded bell-shaped Coca-Cola glasses filled to the top spread around the table, one per person" : ""}.`
@@ -493,17 +493,19 @@ export function storyFacts(spec: SceneSpec, bp: Blueprint): StoryFacts {
   return debrand(spec, {
     genreLine: `Photorealistic ${venueWord} photography, 16:9.`,
     lightingId: lighting.id,
-    lightingSentence: lighting.prompt,
+    lightingSentence: express ? EXPRESS_LIGHT : lighting.prompt,
     lightingWarmth: lighting.warmth,
-    colorSentence: COLOR_BY_WARMTH[lighting.warmth],
-    filmSentence: filmSentence(spec, lighting),
-    skuLightSentence: skuLightSentence(spec.sku, spec.sku.glass, lighting.warmth),
+    colorSentence: express ? EXPRESS_COLOR : COLOR_BY_WARMTH[lighting.warmth],
+    filmSentence: express ? expressFilmSentence(spec) : filmSentence(spec, lighting),
+    skuLightSentence: express ? EXPRESS_SKU_LIGHT : skuLightSentence(spec.sku, spec.sku.glass, lighting.warmth),
     lookSentence: lookSentence(lookById(spec.camera.look), drinks, depthById(spec.camera.depth)),
-    angleSentence: angleSentence(angleById(spec.camera.angle)),
-    backgroundPerspective: [backgroundPerspectiveSentence(angleById(spec.camera.angle)), turnedRoomSentence(bp)].filter(Boolean).join(" "),
+    angleSentence: express ? EXPRESS_ANGLE : angleSentence(angleById(spec.camera.angle)),
+    backgroundPerspective: express
+      ? [EXPRESS_BACKGROUND, turnedRoomSentence(bp)].filter(Boolean).join(" ")
+      : [backgroundPerspectiveSentence(angleById(spec.camera.angle)), turnedRoomSentence(bp)].filter(Boolean).join(" "),
     viewSentence: express ? expressViewSentence(bp) : cornerViewSentence(spec, bp),
     framingSentence: express
-      ? "A medium-tight table shot: the camera stands just off the table's near-right corner, about 40 cm above the tabletop and tilted 20 degrees down, so the three place settings, the shared vessel and the three bottles fill the frame, with only a thin band of dim, far-away room above the table. Leave room around each place for people to be added later, but show nobody now."
+      ? "A medium-tight table shot: the camera stands just off the table's near-right corner, about 40 cm above the tabletop and tilted 20 degrees down, so the three place settings, the shared vessel and the three bottles fill the frame, with only a thin band of soft, far-away background above the table. Leave room around each place for people to be added later, but show nobody now."
       : solo === "hands"
       ? "The camera looks across the table at one person's meal, low and close like the brand's meal photography: the food and the Coca-Cola products sit sharp in the frame, and PERSON_1's hand and forearm reach in from the right edge toward their drink, the rest of them out of frame."
       : solo
@@ -554,7 +556,8 @@ function filmSentence(spec: SceneSpec, lighting: LightingPreset): string {
   const place = t ? t.prompt.split(":")[0] : VENUE_PLACE[spec.scene.venue];
   const region = regionName(spec.region, spec.country);
   const where = [region, spec.countryLabel].filter(Boolean).join(", ");
-  const lens = lookById(spec.camera.look).hidden.focal_length_mm;
+  // Express shoots wider, from its fixed corner camera (28 mm full-frame equivalent).
+  const lens = spec.scene.express ? 28 : lookById(spec.camera.look).hidden.focal_length_mm;
   const light = lighting.condition ?? lighting.prompt.split(/[,.:]/)[0].toLowerCase();
   return (
     `Candid photodocumentary shot of ${food}, ${place}${where ? ` in ${where}` : ""}. ` +
@@ -649,7 +652,10 @@ export function productScaleSentence(spec: SceneSpec, bp: Blueprint): string {
   }
   if (expressLayout(bp)) {
     const tray = bp.primitives.find((p) => p.id === "SHARED_HERO");
-    if (tray) parts.push(`the shared vessel (SHARED_HERO) is about ${cm(tray.dimensions.width)} cm across, ${share(tray.dimensions.width / sku.height)} the ${pkg}'s height`);
+    if (tray) {
+      parts.push(`the shared vessel (SHARED_HERO) is about ${cm(tray.dimensions.width)} cm across, ${share(tray.dimensions.width / sku.height)} the ${pkg}'s height`);
+      if (main) parts.push(`so it is clearly bigger than each diner's ${cm(main.dimensions.width)} cm plate, ${share(tray.dimensions.width / main.dimensions.width)} its width, never the same size`);
+    }
     parts.push(`all three ${pkg}s are the same size; the near one (SKU) looks a little bigger only by perspective, never more than the plate beside it does`);
   }
   const frame = frameShareSentence(bp, pkg);
@@ -828,11 +834,42 @@ export function productSwapPrompt(spec: SceneSpec, facts: StoryFacts): string {
     .join(" ");
 }
 
+/**
+ * Express light and look (Fernando, 2026-12-15, after the Baghdad pizza test: overly dramatic light,
+ * bottles in the dark, fake pizza, plastic look): bright, soft and even, real photography.
+ */
+const EXPRESS_LIGHT =
+  "Bright, soft, even light, like a well-lit restaurant or home in the evening: one large soft source from the front-left with gentle fill from the room, so the whole tabletop is evenly lit from the near edge to the far edge. Soft, gentle shadows only. No dramatic spotlight pools, no dark corners on the table, no low-key or moody lighting, no strong vignette.";
+const EXPRESS_SKU_LIGHT =
+  "Every Coca-Cola bottle is fully lit and bright, never in shadow or against a dark area: clean soft highlights run down the glass, the red label reads clearly, and the cola glows warm red-amber where the light passes through it.";
+const EXPRESS_COLOR = "Natural, true-to-life color and moderate contrast, like an unretouched photograph; the brand red stays true, nothing oversaturated.";
+
+function expressFilmSentence(spec: SceneSpec): string {
+  const t = venueType(spec.scene.venue, spec.scene.venueType);
+  const place = t ? t.prompt.split(":")[0] : VENUE_PLACE[spec.scene.venue];
+  const where = [regionName(spec.region, spec.country), spec.countryLabel].filter(Boolean).join(", ");
+  return (
+    `A real photograph of ${spec.entree.name} shared by three friends, ${place}${where ? ` in ${where}` : ""}, shot on a 28 mm lens. ` +
+    "It must look like a real camera photo, never a 3D render, CGI or AI image: real food with natural imperfections (uneven browning, crumbs, a little grease, torn edges), real materials with their own texture (wood grain, glaze, worn metal, glass with condensation), fine grain and natural softness. Nothing looks plastic, waxy or too smooth."
+  );
+}
+
+/** Express's fixed camera (solver.ts EXPRESS_CAMERA), in words: low, close and wide, never a high overview. */
+const EXPRESS_ANGLE =
+  "The camera is low and close: about 40 cm above the tabletop, roughly a seated person's chest height, just off the table's near-right corner and tilted only 20 degrees down, on a 28 mm lens. It is never a standing or high overview: the tabletop fills the frame from the bottom edge to about two thirds of the way up, the near plate and bottle are large in the foreground, and the far edge of the table sits high in the frame with only a narrow band of background above it.";
+
+/**
+ * Express background (Fernando, 2026-12-15, after a Baghdad pizza test full of empty chairs and set
+ * tables): nothing behind the table competes with it, and no chair is drawn anywhere.
+ */
+const EXPRESS_BACKGROUND =
+  "Behind the table the background is far away (about 6 m) and soft, and it must make sense for the place and city in the brief: a few recognisable cues of that kind of place there (for a Baghdad pizzeria, its counter and the warm glow of the pizza oven; for a home, its own wall and window), out of focus. Never a generic Western bistro, exposed brick or hanging plants unless the place really has them. No other tables, no chairs or benches anywhere in the picture (not even at this table: the diners are added later), no shelves of objects, no plants in the foreground. The background is seen through the same low camera, so its floor and wall lines recede toward the same vanishing points as the table.";
+
 /** Express: people are added afterwards, so the photograph has none, not even far behind. */
 const EXPRESS_PEOPLE_RULE =
-  "No people anywhere in the image: nobody at the table, no hands, fingers or arms, and no one in the background, not even as a blur. The room behind is dim, empty and far away (about 6 m back), with no other set tables or empty chairs close to this one.";
+  "No people anywhere in the image: nobody at the table, no hands, fingers or arms, and no one in the background, not even as a blur. No chairs, benches or other tables anywhere in the picture; the background is soft, empty and far away (about 6 m back).";
 
-/** Express (Fernando, 2026-12-15): three diners around a 137 x 97 cm table, one fixed camera. */
+/** Express (Fernando, 2026-12-15): three diners around a 140 x 90 cm table, one fixed camera. */
 export function expressLayout(bp: Blueprint): boolean {
   return bp.layout_meta.archetype === "Express";
 }

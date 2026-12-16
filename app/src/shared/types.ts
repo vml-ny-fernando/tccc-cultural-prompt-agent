@@ -250,7 +250,7 @@ export interface SceneSpec {
     solo?: "facing" | "hands";
     /**
      * Express (Fernando, 2026-12-15, admins only): a fast-track scene from shared/express.ts. Three
-     * place settings on a 137 x 97 cm table, one fixed camera, no sauces, napkins or accents.
+     * place settings on a 140 x 90 cm table, one fixed camera, no sauces, napkins or accents.
      */
     express?: string;
   };

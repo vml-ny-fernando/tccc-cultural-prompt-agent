@@ -133,7 +133,7 @@ timman anbar rice + stew, samoon on the side, hero SKU per brief.
 | **Mandi house** | Round steel tray of orange-gold rice with smoked chicken or lamb, lemon and green chili; table hall or carpeted floor-seating section. |
 | **Burger / broast / fried-chicken shop** | Modern dark interior, pendant bulbs, steel kitchen pass; burgers, zinger, broast and Rizo-style bowls on boards or in baskets. |
 | **Falafel and kass counter** | Turning meat spit, steel salad trays, samoon stack; split samoon sandwich on white paper. |
-| **Café-restaurant (pizza, pasta)** | Warm brick and wood, amber pendants, plants; pizza on a round board, pasta in a white bowl. |
+| **Café-restaurant (pizza, pasta)** | Bright cream tiled walls, steel and glass counter, oven glow, white downlights; pizza on a round aluminium tray, pasta in a white bowl. |
 
 ## VENUE PROFILES
 
@@ -558,25 +558,31 @@ kebab venues above already cover masgouf, kebab and mashawi.
 - Confidence and sources: MEDIUM.
 
 #### Venue: Casual café-restaurant for pizza and pasta (indoor, families and friends) · app: Café, Modern bistro
-- Prompt-ready line: "A warm Baghdad café-restaurant in the evening: the
-  dish sharp on a wooden table, behind it brick walls, amber pendant lamps
-  and plants softly blurred."
+- Prompt-ready line: "A bright Baghdad pizza and café-restaurant in the
+  evening: the dish sharp on a plain wood or laminate table, behind it
+  softly blurred cream or beige stone-effect tiled walls, a steel and glass
+  service counter with the glow of the pizza oven behind it, white ceiling
+  downlights and a porcelain-tile floor."
 - Use for: restaurant, indoor; evening; 2–4, friends or families. Pizza
   and pasta are sold alongside Iraqi and fast-food menus more often than
   in Italian specialists (Baghdad listings tag places "Pizza, Fast Food" or
   "American, Pizza"). Mansour, Karrada and the Tigris riverfront are the
   café-restaurant districts; some sit on upper floors with city views.
   [MEDIUM · S39]
-- Soft background (the core): a warm, dim café-restaurant. Wood and
-  exposed-brick or rendered walls in terracotta or deep red, warm pendant
-  lamps, potted plants, other tables empty or with 1–2 soft adult shapes,
-  and in upmarket places a glimpse of a pizza oven mouth glowing orange.
-  Palette: brick red, honey wood, amber, olive green. This is close to the
-  briefing's house look, so the two blend well. [LOW · S40]
-- The table as set here: pizza on a round wooden board or steel tray,
+- Soft background (the core): a bright, clean, evenly lit room, not a
+  dim one. Cream, beige or white stone-effect or porcelain-tiled walls,
+  a porcelain-tile floor, white LED downlights or panel lights, a steel
+  and glass service counter with the pizza oven (steel deck oven or a
+  tiled dome oven) glowing behind it, and in family restaurants a glass
+  partition to the family section. Palette: cream, sand, brushed steel,
+  honey wood, with the oven's warm glow. (Fernando 2026-12-16: the earlier
+  brick-and-pendant look read as a Western bistro, not Baghdad.) [LOW · S40]
+- The table as set here: pizza on a round aluminium pizza tray,
   pasta in a wide white rimmed bowl, fork, paper napkin. Hero SKU beside.
 - Hallucination traps: red-check tablecloths, chianti bottles, wine
-  glasses, candles in bottles (the Italian-trattoria cliché).
+  glasses, candles in bottles (the Italian-trattoria cliché); exposed
+  brick, Edison-bulb or amber glass pendants and hanging plants (the
+  Western industrial bistro); a dim, moody room.
 - Never stage: alcohol, legible menus, pork toppings.
 - Confidence and sources: LOW-MEDIUM.
 
@@ -1769,8 +1775,9 @@ anchor above. The Iraq pack is still unconfirmed (GAP LOG).
     biscuits, pork.
 
 #### Dish: Pizza, Iraqi pizzeria style (بيتزا)
-- Prompt-ready line: "A round 30cm pizza, about one and a half bottle
-  heights across, cut into eight slices on a round wooden board, with a
+- Prompt-ready line: "A round 36 cm pizza, about one and three quarter
+  bottle heights across, cut into eight slices on a round aluminium pizza
+  tray about 40 cm across (clearly wider than a 28 cm plate), with a
   golden puffed rim and melted cheese scattered with spiced chicken
   pieces, black olive rings and green and red pepper strips. No pork."
 - Category: Casual dining and delivery; evening, friends and families.
@@ -1783,13 +1790,15 @@ anchor above. The Iraq pack is still unconfirmed (GAP LOG).
   olives, green and red peppers, tomato, onion) and a pepperoni pizza.
   **Pepperoni in Iraq is beef or chicken, never pork.** [MEDIUM for
   toppings; HIGH for the halal rule]
-- Serving vessel: a round wooden board or a round aluminium tray, always
+- Serving vessel: a round plain aluminium pizza tray about 40 cm across,
+  clearly wider than the diners' 28 cm plates; always
   cut into 8 equal slices by four straight cuts through the centre.
 - Visual/plating characteristics: a golden puffed rim, melted cheese,
   toppings scattered right to the rim; the pepperoni version is a dense
   red slice layer with slightly cupped edges. [HIGH — briefing frames]
-- Real-world scale (§4.5): ~30cm medium, about one and a half bottle
-  heights across.
+- Real-world scale (§4.5): ~36 cm large, shared by 3–4, about one and
+  three quarter 250 mL bottle heights across (Fernando 2026-12-15: the
+  shared pizza must read clearly bigger than the plates).
 - Common confusion: not Neapolitan leopard-spotted; not a deep-dish.
 - Confidence: MEDIUM.
 - Sources: [S18]
@@ -1799,7 +1808,7 @@ anchor above. The Iraq pack is still unconfirmed (GAP LOG).
     ~25–30 pepperoni slices 4cm.
   - Arrangement: even scatter, slice cuts visible.
   - State cues: melted cheese pull, oil sheen.
-  - Portion state: 8 slices in all, never 6. Each slice off the board
+  - Portion state: 8 slices in all, never 6. Each slice off the tray
     leaves its own matching gap, and the gaps sit side by side. Slices in
     hands and on plates count toward the 8 (two slices in hands = one
     missing quarter). In prompts, describe the gap as a shape (a missing

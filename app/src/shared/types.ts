@@ -350,6 +350,9 @@ export interface Blueprint {
     rule_results: RuleResult[];
     signature: string;
     seed: number;
+    /** Edited layouts: the solver archetype the edit started from (e.g. "Express"), kept over every
+     * edit, because `archetype` becomes "Your edit of ..." and modes key off the original. */
+    base?: string;
     /** Edited layouts: ids of the items the art director moved, over every edit so far. */
     moved?: string[];
     /** Seated layouts: the pose the people were placed in. */

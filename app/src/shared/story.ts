@@ -9,6 +9,7 @@ import { Projector } from "./camera";
 import { seatedPeopleRule, hasSeatedPeople, isOverShoulder, personText, soloMode } from "./people";
 import { BACKGROUND_PEOPLE_RULE, type LightingPreset, angleById, angleSentence, backgroundPerspectiveSentence, farEdgeSentence, depthById, glassRules, isLargeSku, lookById, lookSentence, selectLighting, skuLightSentence, withoutHands } from "./rules";
 import { sceneItems } from "./scene";
+import { baseArchetype } from "./layoutEdit";
 import { isFamily } from "./spec";
 import type { Blueprint, Primitive, SceneSpec, Vessel } from "./types";
 import { venueType } from "./venues";
@@ -337,7 +338,7 @@ function movedMainWhere(bp: Blueprint, p: Primitive): string {
 
 /** Family style (Fernando, 2026-11-14): about four people share from the middle, no laid places. */
 export function familyLayout(bp: Blueprint): boolean {
-  return bp.layout_meta.archetype === "Family Style";
+  return baseArchetype(bp) === "Family Style";
 }
 
 function whereOnTable(bp: Blueprint, id: string): string {
@@ -871,7 +872,7 @@ const EXPRESS_PEOPLE_RULE =
 
 /** Express (Fernando, 2026-12-15): three diners around a 140 x 90 cm table, one fixed camera. */
 export function expressLayout(bp: Blueprint): boolean {
-  return bp.layout_meta.archetype === "Express";
+  return baseArchetype(bp) === "Express";
 }
 
 function expressTrayCm(spec: SceneSpec): number {

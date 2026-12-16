@@ -311,6 +311,7 @@ export function editedBlueprint(bp: Blueprint, place: Placement, sourceName: str
     primitives,
     layout_meta: {
       ...bp.layout_meta,
+      base: baseArchetype(bp),
       archetype: `Your edit of ${sourceName}`,
       rationale: `Your edit of ${sourceName}: ${what || "no changes"}. Same table, camera and framing.`,
       rule_results: [],
@@ -341,4 +342,9 @@ export function specForLayout(spec: SceneSpec, bp: Blueprint): SceneSpec {
     accent: accentGone ? null : spec.accent,
     napkinSet: napkinGone && spec.napkinSet ? { ...spec.napkinSet, cutlery: [] } : spec.napkinSet,
   };
+}
+
+/** The solver archetype a layout came from, also after edits ("Express", "Family Style", ...). */
+export function baseArchetype(bp: Blueprint): string {
+  return bp.layout_meta.base ?? bp.layout_meta.archetype;
 }

@@ -29,6 +29,7 @@ export const Vessel = z.enum([
   "plate",
   "lunch-plate",
   "side-plate",
+  "small-plate",
   "bowl",
   "small-bowl",
   "large-bowl",
@@ -190,7 +191,7 @@ export interface Decision<T> {
   status: "resolved" | "choose";
   /** options[0] is the suggested one (A). */
   /** "custom" is the operator's own version, built by the agent from their description. */
-  options: Array<{ id: "A" | "B" | "C" | "custom"; suggested: boolean; rationale: string; value: T }>;
+  options: Array<{ id: "A" | "B" | "C" | "custom" | "none"; suggested: boolean; rationale: string; value: T }>;
   source: "agent" | "sample";
 }
 

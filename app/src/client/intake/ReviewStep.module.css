@@ -1,9 +1,18 @@
-/* Two columns at desktop width: items on the left, the sketch + toolbar sticky on the right.
-   Stacked below 1100px, sketch first. */
+/* The sketch column and the side column share one grid rule, so everything on the step
+   lines up: the sketch, its buttons, Items and Notes start on the page's left margin, and
+   Notes starts on the Layouts panel's left edge. The sketch column is no wider than the
+   sketch itself, so Redraw sits under the sketch's right corner (Fernando, 2026-12-16). */
+.compare,
+.layoutGrid {
+  --review-cols: minmax(0, min(var(--app-frame-max-w), 68%)) minmax(260px, 1fr);
+  --review-gap: 24px;
+}
+
+/* Stacked below 900px, sketch first. */
 .layoutGrid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 24px;
+  gap: var(--review-gap, 24px);
   margin-top: 24px;
 }
 
@@ -21,20 +30,14 @@
 .compare {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 20px;
+  gap: var(--review-gap, 24px);
   margin-top: 16px;
 }
 
 @media (min-width: 900px) {
-  .compare {
-    grid-template-columns: minmax(0, 2.2fr) minmax(260px, 1fr);
-    align-items: start;
-  }
-}
-
-@media (min-width: 1100px) {
+  .compare,
   .layoutGrid {
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    grid-template-columns: var(--review-cols);
     align-items: start;
   }
 }
@@ -44,7 +47,6 @@
   position: relative;
   width: 100%;
   max-width: var(--app-frame-max-w);
-  margin-inline: auto;
   aspect-ratio: 16 / 9;
   margin-top: 4px;
   border: var(--neo-border);

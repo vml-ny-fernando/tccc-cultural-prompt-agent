@@ -75,6 +75,14 @@ This file holds the reusable, brand-agnostic composition rules and vessel dimens
 | Condiment ramekin (round) | 6–8cm diameter | 0.25–0.3× hero plate |
 | Condiment bowl/dish | 10–12cm diameter | 0.25–0.3× hero plate |
 
+**Citrus wedges (lemon, lime) — always a small plate (Fernando, 2026-12-16):**
+
+| Element | Dimensions | Scale relationship |
+|---|---|---|
+| Small plate, saucer size (round) | 12–14cm diameter | ~0.5× hero plate |
+
+Lemon or lime wedges, slices or halves served apart from the main always sit on a small plate of 12–14cm (app vessel `small-plate`). Never put a few wedges on an entree, lunch or side plate: a lone wedge on a 19–28cm plate reads as a mistake. When the dish's own styling tucks the wedge onto the main plate (fish and chips), it stays there and gets no plate of its own.
+
 ## 2b. Table dimensions & seating (dining table size per person, family style, shared dishes)
 
 **Prompt-ready:** each diner gets about 60 cm of table edge; a table that holds shared dishes down the centre is at least 90 cm wide; tabletops sit about 75 cm off the floor with chair seats about 45 cm. Never squeeze more diners onto a side than 60 cm each allows, and never stretch a table to fit more food.

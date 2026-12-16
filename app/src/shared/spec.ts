@@ -1,7 +1,7 @@
 // Intake answers → SceneSpec. Shared by the browser (to show rule effects as
 // the operator goes) and the server (to compose and write the story).
 
-import { SKU_CATALOG, seatLikeSurface, withoutRoundTable } from "./registry";
+import { SKU_CATALOG, seatLikeSurface, withCitrusPlate, withoutRoundTable } from "./registry";
 import { DEFAULT_POSE } from "./poses";
 import { glassRule, timeFromOccasion } from "./rules";
 import { venueType } from "./venues";
@@ -171,7 +171,9 @@ export function buildSpec(brief: IntakeInput & { countryLabel?: string }, sel: S
     camera: sel.camera,
     sku: { ...sku, glass: resolveGlass(sku, venue, sel.glass) },
     entree: { name: brief.heroDish, prep: sel.prep, plating },
-    accompaniments: sel.sides.accompaniments.map((a) => (shared && a.role !== "condiment" && a.role !== "sauce" && a.role !== "garnish" ? { ...a, service: "shared" as const } : a)),
+    accompaniments: sel.sides.accompaniments
+      .map(withCitrusPlate)
+      .map((a) => (shared && a.role !== "condiment" && a.role !== "sauce" && a.role !== "garnish" ? { ...a, service: "shared" as const } : a)),
     // Family style has no fixed place settings, so no napkin set either.
     napkinSet: family
       ? null
@@ -187,7 +189,7 @@ export function buildSpec(brief: IntakeInput & { countryLabel?: string }, sel: S
             cutlery: sel.sides.cutlery ?? ["fork", "knife"],
             targets: "MAIN",
           },
-    accent: sel.accent ?? null,
+    accent: sel.accent ? withCitrusPlate(sel.accent) : null,
   };
 }
 

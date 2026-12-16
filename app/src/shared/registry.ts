@@ -26,6 +26,7 @@ export const VESSELS: Record<Vessel, ProxyDef> = {
   plate: { kind: "cylinder", radius: plateRadius("plate"), height: PLATE_HEIGHT }, // entree 27-29 cm (photo spec)
   "lunch-plate": { kind: "cylinder", radius: plateRadius("lunch-plate"), height: PLATE_HEIGHT }, // smaller mains 22-24 cm
   "side-plate": { kind: "cylinder", radius: plateRadius("side-plate"), height: PLATE_HEIGHT }, // sides, desserts, bread 18-20 cm
+  "small-plate": { kind: "cylinder", radius: plateRadius("small-plate"), height: PLATE_HEIGHT }, // lemon or lime wedges, 12-14 cm
   bowl: { kind: "cylinder", radius: 0.08, height: 0.06 }, // side bowl, medium 15-18 cm
   "small-bowl": { kind: "cylinder", radius: 0.0675, height: 0.05 }, // side bowl, small 12-15 cm
   "large-bowl": { kind: "cylinder", radius: 0.16, height: 0.09 }, // communal bowl 30-35 cm
@@ -51,6 +52,7 @@ export const VESSEL_NOUN: Record<Vessel, string> = {
   plate: `a ${plateSpec.plates.plate.noun}`,
   "lunch-plate": `a ${plateSpec.plates["lunch-plate"].noun}`,
   "side-plate": `a ${plateSpec.plates["side-plate"].noun}`,
+  "small-plate": `a ${plateSpec.plates["small-plate"].noun}`,
   bowl: "a round side bowl",
   "small-bowl": "a small round bowl",
   "large-bowl": "a large communal serving bowl",
@@ -74,6 +76,7 @@ export const VESSEL_SHORT: Record<Vessel, string> = {
   plate: "plate",
   "lunch-plate": "plate",
   "side-plate": "side plate",
+  "small-plate": "small plate",
   bowl: "bowl",
   "small-bowl": "bowl",
   "large-bowl": "serving bowl",
@@ -92,13 +95,27 @@ export const VESSEL_SHORT: Record<Vessel, string> = {
   paellera: "paella pan",
 };
 
+/**
+ * Lemon or lime wedges always go on a small plate, never a big one (Fernando, 2026-12-16: a
+ * lemon wedge on a 28 cm entree plate looked absurd). Matches citrus served as pieces (wedges,
+ * slices, halves, or just "Lemon"), not a dish or sauce made with it ("lemon garlic sauce").
+ */
+const CITRUS = /\b(lemons?|limes?)\b/i;
+const CITRUS_DISH = /\b(sauce|dressing|aioli|mayo|mayonnaise|juice|rice|tart|cake|curd|pickles?|pickled|salt|butter|dip|cream|soda|lemonade|vinaigrette|marinade|chicken|fish|potatoes|salad)\b/i;
+export function isCitrusGarnish(name: string): boolean {
+  return CITRUS.test(name) && !CITRUS_DISH.test(name);
+}
+export function withCitrusPlate<T extends { name: string; vessel: Vessel }>(item: T): T {
+  return isCitrusGarnish(item.name) && item.vessel !== "small-plate" ? { ...item, vessel: "small-plate" as const } : item;
+}
+
 /** "a round entree plate about 27 cm across, in sage-green matte ceramic" */
 export function vesselPhrase(v: Vessel, style?: string): string {
   const d = VESSELS[v];
   const cm = (m: number) => Math.round(m * 200) / 2; // nearest half centimeter
   const size = d.tall ? `about ${cm(d.height)} cm tall` : d.radius !== undefined ? `about ${cm(2 * d.radius)} cm across` : `about ${cm(Math.max(d.width!, d.depth!))} by ${cm(Math.min(d.width!, d.depth!))} cm`;
   const look = style?.trim() ? `, in ${style.trim()}` : "";
-  const plate = v === "plate" || v === "lunch-plate" || v === "side-plate";
+  const plate = v === "plate" || v === "lunch-plate" || v === "side-plate" || v === "small-plate";
   return plate ? `${VESSEL_NOUN[v]} ${size}${look}, ${plateSpec.prompt}` : `${VESSEL_NOUN[v]} ${size}${look}`;
 }
 

@@ -4,7 +4,8 @@
   "plates": {
     "plate":      { "label": "Entree / main dish",            "range_cm": [27, 29], "use_cm": 28, "noun": "round entree plate" },
     "lunch-plate": { "label": "Salad / lunch plate (smaller mains)", "range_cm": [22, 24], "use_cm": 23, "noun": "round lunch plate", "when": "A small, delicate protein or a compact stack: the smaller plate makes the food look bountiful and fill the frame." },
-    "side-plate": { "label": "Appetizer / side plate",        "range_cm": [18, 20], "use_cm": 19, "noun": "round side plate", "when": "Side portions, single desserts, or bread flanking the main." }
+    "side-plate": { "label": "Appetizer / side plate",        "range_cm": [18, 20], "use_cm": 19, "noun": "round side plate", "when": "Side portions, single desserts, or bread flanking the main." },
+    "small-plate": { "label": "Small plate (saucer size)",    "range_cm": [12, 14], "use_cm": 13, "noun": "small round plate", "when": "Lemon or lime wedges served apart from the main, and other small garnishes on their own (Fernando, 2026-12-16): never an entree, lunch or side plate for a few wedges." }
   },
   "attributes": {
     "rim_width_cm": { "value": [1.5, 2.5], "alt": "coupe (rimless)", "why": "Wide rims push the food into a small area in the middle; a narrow rim or coupe gives the food the most surface." },

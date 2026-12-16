@@ -29,6 +29,7 @@ export const Vessel = z.enum([
   "plate",
   "lunch-plate",
   "side-plate",
+  "small-plate",
   "bowl",
   "small-bowl",
   "large-bowl",

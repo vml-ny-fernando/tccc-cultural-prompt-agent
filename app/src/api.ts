@@ -5,7 +5,7 @@ import { z } from 'zod';
 
 import { forgetSessions, type AppUser } from './server/auth.ts';
 import { env } from './server/env.ts';
-import { GeminiError, generateImages, generateText, isReadableRef, type ImageTask, type TextTask } from './server/gemini.ts';
+import { GeminiError, generateImages, generateText, isReadableRef, readRef, type ImageTask, type TextTask } from './server/gemini.ts';
 import {
   failGeneration,
   finishGeneration,
@@ -599,6 +599,22 @@ export const AppRouter = router({
     .mutation(({ ctx, input }): TurnaroundPoll => {
       const state = imageJobState(input.taskId, ctx.user.id, 'Nano Banana 2');
       return 'urls' in state ? { done: true, url: state.urls[0]! } : state;
+    }),
+
+  /**
+   * The catalog product photos and prompt lines the server adds to a full scene
+   * (see `workspaceStart`), so the Full Assembly ZIP can carry exactly what the
+   * model was sent. `referenceCount`: the images already ahead of them (layout + previews).
+   * Free: reads repo files only.
+   */
+  sceneProductReferences: signedInProcedure
+    .input(z.object({ product: ProductRefsInput, referenceCount: z.number().int().min(0).max(WORKSPACE_MAX_REFERENCES) }))
+    .mutation(async ({ input }) => {
+      const references: Array<{ tag: string; url: string }> = Array.from({ length: input.referenceCount }, () => ({ tag: '', url: '' }));
+      const lines = addProductReferences('scene', input.product, references, ['front', ...(input.product.high ? (['top'] as const) : [])]);
+      const added = references.slice(input.referenceCount);
+      const images = await Promise.all(added.map(async (r) => ({ tag: r.tag, ...(await readRef(r.url)) })));
+      return { lines, images };
     }),
 
   /** Aspect ratios and sizes the workspace's scene generator offers (Nano Banana Pro's own list). */

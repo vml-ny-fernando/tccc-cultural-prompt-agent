@@ -17,6 +17,7 @@ import {
 import { MODEL_PROXY_WIDTH, renderProxy } from '../lib/renderProxy.ts';
 import { useAgentTask } from '../lib/useAgentTask.ts';
 import { useOnSignedIn } from '../lib/useOnSignedIn.ts';
+import { trpc } from '../trpc.ts';
 import { savedUrls, useTurnarounds } from '../lib/useTurnarounds.ts';
 import { Accordion } from '../ui/Accordion.tsx';
 import { Alert } from '../ui/Alert.tsx';
@@ -32,6 +33,7 @@ import { reviewDirections, reviewFacts, type LayoutReview } from '../../shared/r
 import { OCCASION_LABELS, type Brief, type ComposeResult, type StoryState } from './types.ts';
 import type { Draft, SavedTurnaround } from './useIntake.ts';
 import styles from './StoryStep.module.css';
+import { assemblyChecklist, buildAssemblyZip, type AssemblyInput } from './fullAssembly.ts';
 import { StepActions } from './StepActions.tsx';
 
 export function StoryStep({
@@ -136,7 +138,6 @@ export function StoryStep({
     [story],
   );
   const compositionPrompt = useMemo(() => (story ? assembleWorkspacePrompt(segments, ws) : ''), [story, segments, ws]);
-  const segmentsText = segments.map((sg) => `${sg.chip} (${sg.title})\n${segmentText(sg, ws)}`).join('\n\n');
   const editedCount = segments.filter((sg) => isEdited(sg, ws)).length;
   const considerations = useMemo(() => splitConsiderations(story?.story.culturalNotes ?? []), [story]);
   const summaryText = story
@@ -194,6 +195,118 @@ export function StoryStep({
     proxyDataUrl: proxy,
     onFlash: showFlash,
   });
+
+  // DOWNLOAD FULL ASSEMBLY: all or nothing. A click checks every piece; anything missing is
+  // listed, can be generated from here, and the ZIP downloads by itself once the set is complete.
+  const utils = trpc.useUtils();
+  const assemblyInput: AssemblyInput = {
+    slug,
+    brief,
+    compose,
+    option,
+    review,
+    sketch,
+    story,
+    validation,
+    segments,
+    ws,
+    sameAs,
+    turnarounds,
+    proxyDataUrl: proxy,
+    compositionPrompt,
+    summaryText,
+    rulesText,
+  };
+  const assemblyNeeds = assemblyChecklist(assemblyInput);
+  const assemblyComplete = assemblyNeeds.every((n) => n.ok);
+  const [assembly, setAssembly] = useState<{ phase: 'review' | 'waiting' | 'packing' | 'error'; error?: string } | null>(null);
+  const assemblyInputRef = useRef(assemblyInput);
+  assemblyInputRef.current = assemblyInput;
+
+  const packAssembly = async () => {
+    setAssembly({ phase: 'packing' });
+    try {
+      const { name, blob } = await buildAssemblyZip(assemblyInputRef.current, (product, referenceCount) =>
+        utils.client.sceneProductReferences.mutate({ product, referenceCount }),
+      );
+      const url = URL.createObjectURL(blob);
+      triggerDownload(name, url);
+      setTimeout(() => URL.revokeObjectURL(url), 60_000);
+      setAssembly(null);
+      showFlash('Full assembly downloaded.');
+    } catch (err) {
+      setAssembly({ phase: 'error', error: err instanceof Error ? err.message : String(err) });
+    }
+  };
+
+  const startAssembly = () => {
+    if (assemblyComplete) void packAssembly();
+    else setAssembly({ phase: 'review' });
+  };
+
+  const generateMissing = () => {
+    const angles = assemblyNeeds.flatMap((n) => (n.kind === 'angles' && !n.ok ? [{ label: n.key, text: n.text }] : []));
+    if (angles.length) turnaround.generate(angles);
+    if (assemblyNeeds.some((n) => n.kind === 'scene' && !n.ok) && !gen.running) void gen.generate();
+    setAssembly({ phase: 'waiting' });
+  };
+
+  // While waiting: download as soon as the set is complete; stop on the first failure.
+  const angleErrors = assemblyNeeds.flatMap((n) => (n.kind === 'angles' && !n.ok && turnaround.live[n.key]?.error ? [n.label] : []));
+  const sceneFailed = !gen.running && !!gen.live?.error && assemblyNeeds.some((n) => n.kind === 'scene' && !n.ok);
+  useEffect(() => {
+    if (assembly?.phase !== 'waiting') return;
+    if (assemblyComplete && !gen.running) {
+      void packAssembly();
+    } else if (angleErrors.length || sceneFailed) {
+      setAssembly({
+        phase: 'error',
+        error: `Generation failed for ${[...angleErrors, ...(sceneFailed ? ['the generated image'] : [])].join(', ')}, so nothing was downloaded. Fix it and try again.`,
+      });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [assembly?.phase, assemblyComplete, gen.running, angleErrors.join('|'), sceneFailed]);
+
+  const blockedBy = assemblyNeeds.filter((n) => !n.ok && (n.kind === 'story' || n.kind === 'sketch'));
+  const assemblyPanel = assembly && (
+    <Alert
+      tone={assembly.phase === 'error' ? 'error' : assembly.phase === 'review' ? 'warning' : 'info'}
+      title={
+        assembly.phase === 'packing'
+          ? 'Packing the full assembly…'
+          : assembly.phase === 'waiting'
+            ? `Generating the missing pieces · ${assemblyNeeds.filter((n) => n.ok).length} of ${assemblyNeeds.length} ready. The ZIP downloads once everything is done.`
+            : assembly.phase === 'error'
+              ? (assembly.error ?? 'The full assembly could not be downloaded.')
+              : 'The full assembly is not complete yet, so it cannot be downloaded'
+      }
+      className={styles.flash}
+    >
+      {assembly.phase !== 'packing' && (
+        <>
+          <ul className={styles.notesList}>
+            {assemblyNeeds.map((n) => (
+              <li key={n.kind === 'angles' ? n.key : n.kind}>
+                {n.ok ? '✓' : '○'} {n.label}
+                {!n.ok && n.kind === 'angles' ? ` (${n.missing} of 3 missing)` : ''}
+                {!n.ok && n.kind === 'sketch' ? ' (draw it on Review the Sketch)' : ''}
+              </li>
+            ))}
+          </ul>
+          <div className={styles.actionRow}>
+            {assembly.phase !== 'waiting' && (
+              <Button size="sm" variant="primary" disabled={blockedBy.length > 0} onPress={assemblyComplete ? () => void packAssembly() : generateMissing}>
+                {assemblyComplete ? 'Download full assembly' : 'Generate missing & download'}
+              </Button>
+            )}
+            <Button size="sm" variant="ghost" onPress={() => setAssembly(null)}>
+              {assembly.phase === 'waiting' ? 'Cancel download' : 'Close'}
+            </Button>
+          </div>
+        </>
+      )}
+    </Alert>
+  );
 
   // The proxy lives with the LAYOUT GUIDE segment, the text that tells the image model how to read it.
   const sketchUrl = story?.facts.layoutSketch?.url;
@@ -446,6 +559,7 @@ export function StoryStep({
         </Group>
 
         <Group title="Segments">
+          {assemblyPanel}
           <Accordion
             title="Scene components — prompts + thumbnails"
             meta={
@@ -456,7 +570,17 @@ export function StoryStep({
               </span>
             }
             actions={
-              story && <DownloadButton label="prompt segments" onPress={() => triggerDownload(`${slug}-prompt-segments.txt`, segmentsText)} />
+              story && (
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  icon={<Download size={14} aria-hidden />}
+                  loading={assembly?.phase === 'packing' || assembly?.phase === 'waiting'}
+                  onPress={startAssembly}
+                >
+                  DOWNLOAD FULL ASSEMBLY
+                </Button>
+              )
             }
           >
             {story ? (

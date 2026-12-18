@@ -226,8 +226,22 @@ export function StoryStep({
   const packAssembly = async () => {
     setAssembly({ phase: 'packing' });
     try {
-      const { name, blob } = await buildAssemblyZip(assemblyInputRef.current, (product, referenceCount) =>
-        utils.client.sceneProductReferences.mutate({ product, referenceCount }),
+      const { name, blob } = await buildAssemblyZip(
+        assemblyInputRef.current,
+        (product, referenceCount) => utils.client.sceneProductReferences.mutate({ product, referenceCount }),
+        async (req) => {
+          // The Seedream prompt is one Gemini call: start it, then check every few seconds.
+          const { taskId } = await utils.client.seedreamPromptStart.mutate(req);
+          const deadline = Date.now() + 6 * 60_000;
+          while (Date.now() < deadline) {
+            await new Promise((r) => setTimeout(r, 3000));
+            const poll = await utils.client.seedreamPromptPoll.mutate({ taskId });
+            if (!poll.done) continue;
+            if ('error' in poll) throw new Error(`${poll.error} Nothing was downloaded.`);
+            return poll.text;
+          }
+          throw new Error('Writing the Seedream prompt took too long. Nothing was downloaded; try again.');
+        },
       );
       const url = URL.createObjectURL(blob);
       triggerDownload(name, url);
@@ -273,7 +287,7 @@ export function StoryStep({
       tone={assembly.phase === 'error' ? 'error' : assembly.phase === 'review' ? 'warning' : 'info'}
       title={
         assembly.phase === 'packing'
-          ? 'Packing the full assembly…'
+          ? 'Packing the full assembly and writing the Seedream prompt. This takes about a minute…'
           : assembly.phase === 'waiting'
             ? `Generating the missing pieces · ${assemblyNeeds.filter((n) => n.ok).length} of ${assemblyNeeds.length} ready. The ZIP downloads once everything is done.`
             : assembly.phase === 'error'

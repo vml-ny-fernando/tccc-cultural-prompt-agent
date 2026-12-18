@@ -5,6 +5,15 @@
 // prompt, and the generated image(s). It is all or nothing: `assemblyChecklist`
 // lists what must exist first, and `buildAssemblyZip` throws rather than pack
 // a partial set (any file it cannot fetch stops the download).
+//
+// File names follow their component: components/02-Main/02-Main-angle-top.jpg,
+// prompts/segments/02-Main.txt. References are named by the image number the
+// prompt uses: references/image-03-Main.jpg.
+//
+// The seedream/ folder carries the same scene for ByteDance Seedream 5.0 Pro
+// (Runway, ComfyUI or Volcano Engine Ark): the 10 most important references as
+// "Figure 1…10", a short prompt in English and Simplified Chinese (written by
+// the server), and ready request files for each host.
 
 import { strToU8, zipSync, type Zippable } from 'fflate';
 
@@ -22,6 +31,15 @@ import {
   type WsResult,
   type WsSegment,
 } from '../../shared/workspace.ts';
+import {
+  COMFY_SEEDREAM_PRESETS,
+  RUNWAY_SEEDREAM_RATIOS,
+  SEEDREAM_MAX_PROMPT,
+  SEEDREAM_MAX_REFERENCES,
+  type SeedreamReferenceMap,
+  type SeedreamText,
+  type SeedreamTextRequest,
+} from '../../shared/seedream.ts';
 import { savedUrls } from '../lib/useTurnarounds.ts';
 import type { LayoutReview } from '../../shared/review.ts';
 import type { Validation } from '../../shared/story.ts';
@@ -115,8 +133,16 @@ function base64Bytes(data: string): Uint8Array {
   return out;
 }
 
-const fileSafe = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'item';
 const pad = (n: number) => String(n).padStart(2, '0');
+const KEEP_UPPER = new Set(['SKU', 'BBQ', 'KFC']);
+/** "MAIN_2" → "Main-2", "LAYOUT GUIDE" → "Layout-Guide", "sku_front" → "SKU-Front". ASCII only, so paths open anywhere. */
+export function labelName(s: string): string {
+  const words = s.split(/[^A-Za-z0-9]+/).filter(Boolean);
+  const name = words.map((w) => (KEEP_UPPER.has(w.toUpperCase()) ? w.toUpperCase() : w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())).join('-');
+  return name || 'Item';
+}
+/** A component's name in the ZIP: its order and label, shared by its folder and every file in it. */
+const componentName = (i: number, chip: string) => `${pad(i + 1)}-${labelName(chip)}`;
 
 /** Runway's gemini_image3_pro ratios (width:height in pixels) by aspect ratio and size. */
 const RUNWAY_RATIOS: Record<string, [string, string, string]> = {
@@ -146,6 +172,7 @@ export interface ProductReferences {
 export async function buildAssemblyZip(
   input: AssemblyInput,
   productReferences: (product: ReturnType<typeof productRefs>, referenceCount: number) => Promise<ProductReferences>,
+  seedreamText: (req: SeedreamTextRequest) => Promise<SeedreamText>,
 ): Promise<{ name: string; blob: Blob }> {
   const missing = assemblyChecklist(input).filter((n) => !n.ok);
   if (missing.length) throw new Error(`Not everything is generated yet: ${missing.map((n) => n.label).join(', ')}.`);
@@ -155,8 +182,10 @@ export async function buildAssemblyZip(
   const sketchUrl = baseSketchUrl(input)!;
   const root = `${slug}-full-assembly`;
   const files: Zippable = {};
+  const bytesOf = new Map<string, Uint8Array>();
   const put = (path: string, data: Uint8Array, stored = false) => {
     files[`${root}/${path}`] = stored ? [data, { level: 0 }] : data;
+    bytesOf.set(path, data);
   };
   const putText = (path: string, text: string) => put(path, strToU8(text));
   const putJson = (path: string, value: unknown) => putText(path, `${JSON.stringify(value, null, 2)}\n`);
@@ -180,7 +209,7 @@ export async function buildAssemblyZip(
 
   // Prompt segments and the full prompt.
   const segmentFiles = segments.map((sg, i) => {
-    const path = `prompts/segments/${pad(i + 1)}-${fileSafe(sg.chip)}.txt`;
+    const path = `prompts/segments/${componentName(i, sg.chip)}.txt`;
     putText(path, `${sg.chip} (${sg.title})${isActive(sg, ws) ? '' : ' [bypassed: left out of the prompt]'}\n\n${segmentText(sg, ws)}\n`);
     return path;
   });
@@ -197,7 +226,7 @@ export async function buildAssemblyZip(
   const references: Array<{ n: number; tag: string; file: string; what: string }> = [{ n: 1, tag: 'layout', file: layoutRef.path, what: layoutRef.what }];
   for (const r of refs) {
     const img = await fetchImage(r.url, `${r.seg.chip} reference image`);
-    const p = `references/${pad(references.length + 1)}-${fileSafe(r.seg.chip)}.${img.ext}`;
+    const p = `references/image-${pad(references.length + 1)}-${labelName(r.seg.chip)}.${img.ext}`;
     put(p, img.bytes, true);
     references.push({ n: references.length + 1, tag: r.seg.chip.toLowerCase(), file: p, what: r.source === 'upload' ? `${r.seg.chip}: your image` : `${r.seg.chip}: preview` });
   }
@@ -205,7 +234,7 @@ export async function buildAssemblyZip(
   const prod = await productReferences(product, references.length);
   for (const im of prod.images) {
     const ext = EXT_BY_TYPE[im.mimeType] ?? 'jpg';
-    const p = `references/${pad(references.length + 1)}-${fileSafe(im.tag)}.${ext}`;
+    const p = `references/image-${pad(references.length + 1)}-${labelName(im.tag)}.${ext}`;
     put(p, base64Bytes(im.data), true);
     references.push({ n: references.length + 1, tag: im.tag, file: p, what: `Catalog product photo (${im.tag.replace('_', ' ')})` });
   }
@@ -216,15 +245,16 @@ export async function buildAssemblyZip(
   // Components: each one's text, three angles and (when it went to the scene) its preview.
   const components = [];
   for (const [i, sg] of segments.entries()) {
-    const dir = `components/${pad(i + 1)}-${fileSafe(sg.chip)}`;
+    const name = componentName(i, sg.chip);
+    const dir = `components/${name}`;
     const text = segmentText(sg, ws);
-    putText(`${dir}/prompt.txt`, `${text}\n`);
+    putText(`${dir}/${name}-prompt.txt`, `${text}\n`);
     const angles: Record<string, string> = {};
     if (sg.kind === 'object' && !input.sameAs.get(sg.key)) {
       const urls = savedUrls(turnarounds[sg.key], text);
       for (const [v, view] of TURNAROUND_VIEWS.entries()) {
         const img = await fetchImage(urls[v]!, `${sg.chip} ${view.label} angle`);
-        const p = `${dir}/angle-${view.id}.${img.ext}`;
+        const p = `${dir}/${name}-angle-${view.id}.${img.ext}`;
         put(p, img.bytes, true);
         angles[view.id] = p;
       }
@@ -232,6 +262,7 @@ export async function buildAssemblyZip(
     const ref = references.find((r) => r.tag === sg.chip.toLowerCase() && r.file.startsWith('references/'));
     components.push({
       key: sg.key,
+      name,
       chip: sg.chip,
       title: sg.title,
       kind: sg.kind,
@@ -239,7 +270,7 @@ export async function buildAssemblyZip(
       edited: isEdited(sg, ws),
       bypassed: !isActive(sg, ws),
       sharesImageWith: input.sameAs.get(sg.key) ?? null,
-      prompt: `${dir}/prompt.txt`,
+      prompt: `${dir}/${name}-prompt.txt`,
       text,
       angles,
       sceneReference: ref?.file ?? null,
@@ -268,7 +299,7 @@ export async function buildAssemblyZip(
     .filter((c) => Object.keys(c.angles).length)
     .flatMap((c) =>
       TURNAROUND_VIEWS.map((view, v) => ({
-        id: `angle-${fileSafe(c.chip)}-${view.id}`,
+        id: `${c.name}-angle-${view.id}`,
         kind: 'image',
         model: SKETCH_MODEL_LABEL,
         prompt: turnaroundPrompt(c.text, view.id, v > 0),
@@ -327,6 +358,91 @@ export async function buildAssemblyZip(
     outputCount: latest.settings.numImages,
     referenceImages: references.map((r) => ({ uri: r.file, tag: r.tag.replace(/[^a-z0-9_]/gi, '_').slice(0, 16) })),
   });
+  // Seedream: the layout first, then the product photos (label fidelity matters most),
+  // then the product and main-dish previews, the setting, and the rest in prompt order,
+  // cut to Seedream's 10.
+  const isProduct = (r: (typeof references)[number]) => r.what.startsWith('Catalog product photo');
+  const rank = (r: (typeof references)[number]) =>
+    r.n === 1 ? 0 : isProduct(r) ? 1 : /^(sku|glass)/.test(r.tag) ? 2 : /^(main|shared)/.test(r.tag) ? 3 : r.tag === 'environment' ? 4 : 5;
+  const ranked = [...references].sort((x, y) => rank(x) - rank(y) || x.n - y.n);
+  const figures = ranked.slice(0, SEEDREAM_MAX_REFERENCES).map((r, i) => {
+    const ext = r.file.split('.').pop()!;
+    const label = r.n === 1 ? 'Layout' : labelName(r.tag);
+    return { ...r, figure: i + 1, label, seedreamFile: `seedream/references/figure-${pad(i + 1)}-${label}.${ext}` };
+  });
+  const mapping: SeedreamReferenceMap[] = references.map((r) => ({ from: r.n, to: figures.find((f) => f.n === r.n)?.figure ?? null, what: r.what }));
+  const seedream = await seedreamText({
+    prompt: promptSent,
+    references: mapping,
+    labels: segments.map((sg) => ({ chip: sg.chip, title: sg.title })),
+  });
+  for (const f of figures) put(f.seedreamFile, bytesOf.get(f.file)!, true);
+  putText('seedream/prompt-en.txt', `${seedream.promptEn}\n`);
+  putText('seedream/prompt-zh.txt', `${seedream.promptZh}\n`);
+  const tier = latest.settings.imageSize === '1K' ? 0 : 1;
+  const aspect = latest.settings.aspectRatio;
+  putJson('seedream/runway-seedream5-pro.json', {
+    _note:
+      'Runway API request body (POST /v1/text_to_image). Upload each file in referenceImages first and replace its uri with the Runway upload URI, an HTTPS URL or a data URI. Keep the order: the prompt calls them Figure 1, Figure 2, … Swap promptText for prompt-zh.txt to run the Chinese prompt.',
+    model: 'seedream5_pro',
+    promptText: seedream.promptEn,
+    ratio: RUNWAY_SEEDREAM_RATIOS[aspect]?.[tier] ?? (tier ? 'auto_2k' : 'auto_1k'),
+    outputCount: latest.settings.numImages,
+    referenceImages: figures.map((f) => ({ uri: f.seedreamFile.split('/').pop() })),
+  });
+  putJson(
+    'seedream/comfyui-seedream-api.json',
+    comfySeedreamGraph({ slug, prompt: seedream.promptEn, figures, preset: COMFY_SEEDREAM_PRESETS[aspect]?.[tier] ?? (tier ? '(2K) Auto' : '(1K) Auto'), count: latest.settings.numImages }),
+  );
+  putJson('seedream/volcengine-ark-request.json', {
+    _note:
+      'Volcano Engine Ark request body (POST https://ark.cn-beijing.volces.com/api/v3/images/generations, header Authorization: Bearer <your Ark API key>). Put your Seedream 5.0 Pro model id or endpoint id from the Ark console in "model". Replace each image entry with an HTTPS URL or a data URI (data:image/png;base64,...), in this order. Set "watermark": true to add the visible AI label for images published in China.',
+    model: '<Seedream 5.0 Pro model id or endpoint id from your Ark console>',
+    prompt: seedream.promptZh,
+    image: figures.map((f) => f.seedreamFile.split('/').pop()),
+    size: tier ? '2K' : '1K',
+    sequential_image_generation: 'disabled',
+    response_format: 'url',
+    watermark: false,
+  });
+  const zh = (chip: string) => seedream.labelsZh[chip] ?? chip;
+  putJson('manifest.json', {
+    format: 'scene-composer.full-assembly-manifest',
+    version: 1,
+    scene: slug,
+    aspectRatio: aspect,
+    images: [
+      { role: 'base-sketch', file: sketchPath, label: { en: 'Base sketch', zh: '底图草稿' } },
+      { role: 'layout-proxy', file: proxyPath, label: { en: 'Layout proxy', zh: '布局示意图' } },
+      ...scenePaths.map((file, i) => ({ role: 'generated-scene', file, label: { en: `Generated scene${scenePaths.length > 1 ? ` ${i + 1}` : ''}`, zh: `生成场景${scenePaths.length > 1 ? ` ${i + 1}` : ''}` } })),
+    ],
+    components: components.map((c) => ({
+      name: c.name,
+      chip: c.chip,
+      label: { en: c.title, zh: zh(c.chip) },
+      folder: `components/${c.name}`,
+      prompt: c.prompt,
+      angles: c.angles,
+      bypassed: c.bypassed,
+    })),
+    nanoBanana: {
+      model: WORKSPACE_MODEL_LABEL,
+      prompt: 'prompts/prompt-sent-to-model.txt',
+      references: references.map((r) => ({ image: r.n, file: r.file, what: r.what })),
+    },
+    seedream: {
+      model: 'Seedream 5.0 Pro',
+      maxReferences: SEEDREAM_MAX_REFERENCES,
+      maxPromptCharacters: SEEDREAM_MAX_PROMPT,
+      prompt: { en: 'seedream/prompt-en.txt', zh: 'seedream/prompt-zh.txt' },
+      figures: figures.map((f) => ({ figure: f.figure, file: f.seedreamFile, fromImage: f.n, what: f.what, label: { en: f.label, zh: f.n === 1 ? '布局' : isProduct(f) ? '产品参考照片' : zh(f.tag.toUpperCase()) } })),
+      leftOut: mapping.filter((m) => m.to === null).map((m) => ({ image: m.from, what: m.what })),
+      requests: { runway: 'seedream/runway-seedream5-pro.json', comfyui: 'seedream/comfyui-seedream-api.json', volcengineArk: 'seedream/volcengine-ark-request.json' },
+    },
+  });
+  putText('seedream/README.txt', seedreamReadme(figures.length, mapping.filter((m) => m.to === null).length));
+  putText('seedream/README_zh.txt', seedreamReadmeZh(figures.length));
+
   putText('README.txt', readme(slug, references.length, scenePaths.length));
 
   const zipped = zipSync(files, { level: 6 });
@@ -380,14 +496,14 @@ function comfyGraph(a: {
   // 2. Component angles: profile first, the other views reference it.
   const byComponent = new Map<string, typeof a.angleSteps>();
   for (const s of a.angleSteps) {
-    const comp = s.id.replace(/-(profile|angled|top)$/, '');
+    const comp = s.id.replace(/-angle-(profile|angled|top)$/, '');
     byComponent.set(comp, [...(byComponent.get(comp) ?? []), s]);
   }
   for (const [comp, steps] of byComponent) {
     const [profile, ...rest] = steps;
     if (!profile) continue;
     const p = gemini(profile.prompt, NB2, profile.aspectRatio, profile.imageSize, null, `${comp} profile`);
-    save(p, `${a.slug}/${comp}-profile`);
+    save(p, `${a.slug}/${comp}-angle-profile`);
     for (const s of rest) save(gemini(s.prompt, NB2, s.aspectRatio, s.imageSize, p, s.id), `${a.slug}/${s.id}`);
   }
 
@@ -412,6 +528,102 @@ function comfyGraph(a: {
   return g;
 }
 
+/**
+ * A ComfyUI API-format graph for Seedream 5.0 Pro: the 10 figures loaded in order into
+ * ComfyUI's ByteDance Seedream node (a partner API node: it needs a comfy.org account
+ * and credits), then saved. Copy seedream/references/ into ComfyUI's input folder first.
+ */
+function comfySeedreamGraph(a: {
+  slug: string;
+  prompt: string;
+  figures: Array<{ figure: number; label: string; seedreamFile: string }>;
+  preset: string;
+  count: number;
+}): Record<string, unknown> {
+  const g: Record<string, unknown> = {};
+  let id = 0;
+  const node = (class_type: string, inputs: Record<string, unknown>, title: string) => {
+    const key = String(++id);
+    g[key] = { class_type, inputs, _meta: { title } };
+    return key;
+  };
+  const loads = a.figures.map((f) => node('LoadImage', { image: f.seedreamFile.split('/').pop() }, `Figure ${f.figure}: ${f.label}`));
+  for (let n = 1; n <= a.count; n++) {
+    const scene = node(
+      'ByteDanceSeedreamNodeV3',
+      {
+        prompt: a.prompt,
+        model: 'seedream 5.0 pro',
+        'model.size_preset': a.preset,
+        'model.width': 2048,
+        'model.height': 2048,
+        'model.prompt_optimization': 'standard',
+        'model.seed': 42 + n - 1,
+        'model.watermark': false,
+        ...Object.fromEntries(loads.map((l, i) => [`model.images.image_${i + 1}`, [l, 0]])),
+      },
+      `Seedream 5.0 Pro scene${a.count > 1 ? ` ${n}` : ''}`,
+    );
+    node('SaveImage', { images: [scene, 0], filename_prefix: `${a.slug}/seedream-scene` }, 'Save Seedream scene');
+  }
+  return g;
+}
+
+function seedreamReadme(figureCount: number, leftOut: number): string {
+  return `SEEDREAM 5.0 PRO
+The same scene, set up for ByteDance Seedream 5.0 Pro. Seedream takes at most
+${SEEDREAM_MAX_REFERENCES} reference images and a short prompt (${SEEDREAM_MAX_PROMPT} characters), so this folder
+holds the ${figureCount} most important images and a rewritten prompt.${leftOut ? `
+${leftOut} reference image${leftOut > 1 ? 's' : ''} did not fit; the prompt describes ${leftOut > 1 ? 'them' : 'it'} in words (see manifest.json).` : ''}
+
+references/      figure-01 … figure-${pad(figureCount)}, in the order Seedream must receive them.
+                 Figure 1 is the layout. The prompt calls them Figure 1, Figure 2, …
+prompt-en.txt    The prompt in English.
+prompt-zh.txt    The same prompt in Simplified Chinese (uses 图1, 图2, …).
+
+RUNWAY (web): Image > Seedream 5.0 Pro. Upload the figures in order, paste a prompt,
+  pick the aspect ratio and 2K, generate. Fix small issues with marked-region edits.
+RUNWAY (API): runway-seedream5-pro.json. Upload each figure, swap in its URI, in order.
+COMFYUI: copy references/ into ComfyUI's input folder, open comfyui-seedream-api.json.
+  The ByteDance Seedream node is a partner node: sign in with a comfy.org account that
+  has credits. If the node shows empty image slots, connect Figure 1…${figureCount} in order.
+VOLCANO ENGINE ARK: volcengine-ark-request.json. Fill in the model id from your Ark
+  console and the image URLs, in order.
+
+Images published in China must carry a visible AI label and an AI label in the file's
+metadata (China's AI content labelling measures, in force since 1 September 2025).
+`;
+}
+
+function seedreamReadmeZh(figureCount: number): string {
+  return `SEEDREAM 5.0 PRO 场景包
+同一个场景，已为字节跳动 Seedream 5.0 Pro 准备好。Seedream 最多接受 ${SEEDREAM_MAX_REFERENCES} 张参考图，
+提示词最长 ${SEEDREAM_MAX_PROMPT} 个字符，因此本文件夹包含最重要的 ${figureCount} 张参考图和一份改写后的提示词。
+
+references/      figure-01 至 figure-${pad(figureCount)}，必须按此顺序上传。
+                 图1 是布局图，它决定每件物品的位置和镜头视角；图中的线稿风格和文字标签不应出现在成片中。
+prompt-zh.txt    简体中文提示词（用 图1、图2 … 指代参考图）。
+prompt-en.txt    同一提示词的英文版。
+
+在 RUNWAY 网页版中重建：
+  1. 打开 Image，选择 Seedream 5.0 Pro。
+  2. 按编号顺序上传 references/ 中的参考图。
+  3. 粘贴 prompt-zh.txt 或 prompt-en.txt 的内容。
+  4. 选择与原场景相同的画幅比例和 2K 分辨率，然后生成。
+  5. 小问题用局部标记编辑修正，不要重写整段提示词。
+
+RUNWAY API：使用 runway-seedream5-pro.json。先上传每张参考图，再按顺序替换 uri。
+COMFYUI：把 references/ 复制到 ComfyUI 的 input 文件夹，打开 comfyui-seedream-api.json。
+  ByteDance Seedream 节点是合作方 API 节点，需要登录有余额的 comfy.org 账号。
+  如果节点的图片接口为空，请按 图1 至 图${figureCount} 的顺序连接。
+火山引擎方舟（Ark）：使用 volcengine-ark-request.json。填入方舟控制台中的模型 ID 或推理接入点 ID，
+  并按顺序填入图片 URL。如需添加"AI生成"可见水印，把 "watermark" 设为 true。
+
+合规提示：在中国境内发布的 AI 生成图片，须同时带有可见的 AI 标识和文件元数据中的隐式标识
+（《人工智能生成合成内容标识办法》，2025年9月1日起施行）。
+`;
+}
+
 function readme(slug: string, refCount: number, sceneCount: number): string {
   return `SCENE COMPOSER: FULL ASSEMBLY
 ${slug}
@@ -421,11 +633,17 @@ images/
   layout-proxy          The labeled 3D layout proxy the sketch was drawn from
   generated-scene       The generated image${sceneCount > 1 ? `s (${sceneCount})` : ''}
 
-components/             One folder per scene component: prompt.txt and, for dishes,
-                        drinks and props, its three angles (profile, 30° down, top down)
+manifest.json           Every file with its role and its English and Chinese label
+components/             One folder per scene component, every file named after it:
+                        02-Main/02-Main-prompt.txt and, for dishes, drinks and props,
+                        its three angles: 02-Main-angle-profile, -angle-angled, -angle-top
 prompts/                Every prompt segment, the full scene prompt, and the exact
                         prompt sent to the model (with the product-photo lines)
-references/             The ${refCount - 1 > 0 ? `${refCount - 1} ` : ''}reference images sent with the scene after image 1
+references/             The ${refCount - 1 > 0 ? `${refCount - 1} ` : ''}reference images sent with the scene after image 1,
+                        named by their image number in the prompt (image-03-Main)
+seedream/               The same scene for Seedream 5.0 Pro (Runway, ComfyUI, Volcano
+                        Engine Ark): 10 figures, a short prompt in English and Chinese,
+                        request files and a guide in Chinese (README_zh.txt)
 story/                  Scene story JSON, summary, layout blueprint and checks
 
 workflow/

@@ -36,6 +36,8 @@ import {
   type Actor,
 } from './server/feedback.ts';
 import { buildLearnTask, mergeLearnAnswer } from './server/learn.ts';
+import { seedreamText } from './server/seedream.ts';
+import { SEEDREAM_MAX_REFERENCES, type SeedreamText } from './shared/seedream.ts';
 import { loadKnowledge } from './server/knowledge.ts';
 import { locateItems } from './server/locate.ts';
 import { kbHighlights } from './server/insights.ts';
@@ -615,6 +617,41 @@ export const AppRouter = router({
       const added = references.slice(input.referenceCount);
       const images = await Promise.all(added.map(async (r) => ({ tag: r.tag, ...(await readRef(r.url)) })));
       return { lines, images };
+    }),
+
+  /**
+   * The Seedream export's text (Full Assembly ZIP): the scene prompt rewritten for
+   * Seedream 5.0 Pro in English and Simplified Chinese, references renumbered as
+   * "Figure N", and Chinese names for the components. One Gemini Pro call (with up
+   * to two corrections); returns a task id at once, the client polls `seedreamPromptPoll`.
+   */
+  seedreamPromptStart: signedInProcedure
+    .input(
+      z.object({
+        prompt: z.string().min(1).max(30_000),
+        references: z
+          .array(z.object({ from: z.number().int().min(1).max(32), to: z.number().int().min(1).max(SEEDREAM_MAX_REFERENCES).nullable(), what: z.string().max(200) }))
+          .max(32),
+        labels: z.array(z.object({ chip: z.string().min(1).max(64), title: z.string().max(200) })).max(64),
+      }),
+    )
+    .mutation(({ ctx, input }) => {
+      try {
+        return { taskId: startJob(ctx.user.id, () => seedreamText(input, generateText)) };
+      } catch (err) {
+        modelError(err);
+      }
+    }),
+
+  /** One status check of a Seedream prompt rewrite. */
+  seedreamPromptPoll: signedInProcedure
+    .input(z.object({ taskId: z.string().min(1) }))
+    .mutation(({ ctx, input }): { done: false } | { done: true; text: SeedreamText } | { done: true; error: string } => {
+      const job = getJob<SeedreamText>(input.taskId, ctx.user.id);
+      if (!job) return { done: true, error: 'The Seedream prompt was lost (the app restarted). Try the download again.' };
+      if (job.status === 'running') return { done: false };
+      if (job.status === 'failed') return { done: true, error: `Couldn't write the Seedream prompt: ${job.error}` };
+      return { done: true, text: job.result };
     }),
 
   /** Aspect ratios and sizes the workspace's scene generator offers (Nano Banana Pro's own list). */

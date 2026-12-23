@@ -6,6 +6,7 @@ import { httpBatchLink } from '@trpc/client';
 import { createRoot } from 'react-dom/client';
 
 import { App } from './App.tsx';
+import { startTranslator } from './i18n/translateDom.ts';
 import { LoginPage } from './auth/LoginPage.tsx';
 import { activeBriefHeader } from './lib/activeBrief.ts';
 import { useAuth } from './lib/auth.ts';
@@ -59,6 +60,9 @@ function AuthGate() {
   if (auth.status === 'signed-out') return <LoginPage error={auth.error} />;
   return <App />;
 }
+
+// Simplified Chinese interface when picked (header flags); the app itself stays English.
+startTranslator();
 
 createRoot(root).render(
   <ErrorBoundary>

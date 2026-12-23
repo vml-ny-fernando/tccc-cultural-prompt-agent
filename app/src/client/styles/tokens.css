@@ -50,12 +50,12 @@
 
   /* --- Type --- */
   /* Tilt Warp ships one weight; never ask it for bold (font-synthesis is off). */
-  --app-font-head: 'Tilt Warp', 'Arial Black', Impact, sans-serif;
+  --app-font-head: 'Tilt Warp', 'Arial Black', Impact, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
   --bay-font-sans:
     'Space Grotesk', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica,
-    sans-serif;
+    'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
   /* Labels, step numbers, tags, IDs, prompts and JSON. */
-  --bay-font-mono: 'Space Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --bay-font-mono: 'Space Mono', ui-monospace, SFMono-Regular, Menlo, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', monospace;
   --app-weight-text: 400;
   --app-weight-subhead: 700;
   /* Headlines use --app-font-head at its only weight. */

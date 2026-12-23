@@ -135,3 +135,54 @@
 .signOut[data-focused] {
   background: var(--neo-hover);
 }
+
+/* Language: a titled row of two flags (US left, China right) above Log out. */
+.languages {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  margin-top: 4px;
+  padding-top: 8px;
+  border-top: 1px solid var(--bay-border-hair);
+}
+
+.languageTitle {
+  grid-column: 1 / -1;
+  padding: 0 12px 2px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: var(--app-label-tracking);
+  text-transform: uppercase;
+  color: var(--bay-text-3);
+}
+
+.language {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 6px;
+  border: 2px solid transparent;
+  border-radius: var(--bay-r-sm);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--bay-text);
+  cursor: pointer;
+  outline: none;
+  opacity: 0.55;
+}
+
+.language img {
+  display: block;
+  border: 1px solid var(--neo-ink);
+}
+
+.language[data-focused] {
+  background: var(--neo-hover);
+  opacity: 0.85;
+}
+
+.language[data-selected] {
+  opacity: 1;
+  border-color: var(--neo-selected);
+}

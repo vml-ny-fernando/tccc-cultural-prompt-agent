@@ -2,7 +2,6 @@ import type React from 'react';
 
 import { ErrorBoundary } from '../ui/ErrorBoundary.tsx';
 import { UserMenu, type UserMenuItem } from '../ui/UserMenu.tsx';
-import { LanguageToggle } from '../i18n/LanguageToggle.tsx';
 import styles from './AppShell.module.css';
 
 export type AppShellUser = {
@@ -70,7 +69,6 @@ export function AppShell({
           {logo && <div className={styles.logo}>{logo}</div>}
           <div className={styles.actions}>
             {actions}
-            {user && <LanguageToggle />}
             {user && (
               <UserMenu email={user.email} items={menuItems} onAction={onMenuAction} onSignOut={onSignOut} />
             )}

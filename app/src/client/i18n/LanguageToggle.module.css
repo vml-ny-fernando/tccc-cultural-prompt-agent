@@ -1,0 +1,35 @@
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.option {
+  display: inline-flex;
+  padding: 3px;
+  border: 2px solid transparent;
+  border-radius: 4px;
+  background: none;
+  cursor: pointer;
+  opacity: 0.45;
+  transition: opacity 120ms ease;
+}
+
+.option img {
+  display: block;
+  border: 1px solid var(--neo-ink);
+}
+
+.option:hover {
+  opacity: 0.8;
+}
+
+.option[aria-pressed='true'] {
+  opacity: 1;
+  border-color: var(--neo-selected);
+}
+
+.option:focus-visible {
+  outline: 2px solid var(--neo-ink);
+  outline-offset: 2px;
+}

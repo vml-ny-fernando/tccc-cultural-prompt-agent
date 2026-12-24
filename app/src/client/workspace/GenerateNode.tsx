@@ -5,7 +5,7 @@ import { CircleCheck, Download, ExternalLink, ImageOff, MessageSquareWarning, Tr
 import { useState } from 'react';
 
 import { VERDICT_LABELS, type Verdict } from '../../shared/feedback.ts';
-import { PROXY_ASPECT_RATIO, type WorkspaceState } from '../../shared/workspace.ts';
+import { PROXY_ASPECT_RATIO, WORKSPACE_MODEL_LABEL, type WorkspaceState } from '../../shared/workspace.ts';
 import { isForbidden, type LiveTask } from '../lib/useWorkspaceTasks.ts';
 import { Alert } from '../ui/Alert.tsx';
 import { Button } from '../ui/Button.tsx';
@@ -158,7 +158,7 @@ export function GenerateNode({
   const mismatch = ws.settings.aspectRatio !== PROXY_ASPECT_RATIO;
 
   return (
-    <NodeCard id={GENERATE_NODE_ID} x={x} y={y} chip="SCENE" title="Nano Banana Pro" ariaLabel="Scene generator node, Nano Banana Pro">
+    <NodeCard id={GENERATE_NODE_ID} x={x} y={y} chip="SCENE" title={WORKSPACE_MODEL_LABEL} ariaLabel={`Scene generator node, ${WORKSPACE_MODEL_LABEL}`}>
       <div className={styles.field}>
         <span className={styles.fieldLabel}>Aspect ratio</span>
         {options ? (
@@ -235,7 +235,7 @@ export function GenerateNode({
       {running && (
         <>
           {progress ? (
-            <ProgressBar size="sm" label={`Generating ${ws.settings.numImages > 1 ? `${ws.settings.numImages} images` : 'the scene'} with Nano Banana Pro`} progress={progress} />
+            <ProgressBar size="sm" label={`Generating ${ws.settings.numImages > 1 ? `${ws.settings.numImages} images` : 'the scene'} with ${WORKSPACE_MODEL_LABEL}`} progress={progress} />
           ) : (
             <span className={styles.statusLine} role="status" aria-live="polite">
               {preparing ? 'Uploading the layout image…' : 'Starting…'}
